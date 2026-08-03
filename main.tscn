@@ -1,11 +1,33 @@
-[gd_scene load_steps=5 format=3 uid="uid://b0pdp2le47p01"]
+[gd_scene load_steps=26 format=3 uid="uid://b0pdp2le47p01"]
 
 [ext_resource type="PackedScene" uid="uid://bwb6448mgseei" path="res://ring.tscn" id="1_h2yge"]
+[ext_resource type="Script" uid="uid://ck0da0q24gkmj" path="res://ring_mechanic_code.gd" id="1_lquwl"]
 [ext_resource type="Texture2D" uid="uid://cyspfrehwas3h" path="res://wheel_assets/ring_2.png" id="2_1bvp3"]
 [ext_resource type="Texture2D" uid="uid://dw6q5evn7omi3" path="res://wheel_assets/ring_3.png" id="2_lquwl"]
 [ext_resource type="Texture2D" uid="uid://cy2ni18wmey07" path="res://wheel_assets/ring_1.png" id="3_lquwl"]
+[ext_resource type="Texture2D" uid="uid://cxi465k81hary" path="res://wheel_assets/symbols/sym_good.png" id="4_272bh"]
+[ext_resource type="Texture2D" uid="uid://ngxj560iepdn" path="res://wheel_assets/symbols/sym_bad.png" id="5_5vw27"]
+[ext_resource type="Texture2D" uid="uid://bxt70ilkfoe6f" path="res://wheel_assets/symbols/sym_01.png" id="7_cegan"]
+[ext_resource type="Texture2D" uid="uid://domils23cib7h" path="res://wheel_assets/symbols/sym_02.png" id="8_82xsv"]
+[ext_resource type="Texture2D" uid="uid://lg0u6f2xtvk3" path="res://wheel_assets/symbols/sym_03.png" id="9_getpj"]
+[ext_resource type="Texture2D" uid="uid://bc22nt0egbpny" path="res://wheel_assets/symbols/sym_04.png" id="10_ryguw"]
+[ext_resource type="Texture2D" uid="uid://cefiu5l7domyp" path="res://wheel_assets/symbols/sym_05.png" id="11_d13ii"]
+[ext_resource type="Texture2D" uid="uid://c2jadpyap2urb" path="res://wheel_assets/symbols/sym_06.png" id="12_1u8w0"]
+[ext_resource type="Texture2D" uid="uid://6hocrbyiudmw" path="res://wheel_assets/symbols/sym_07.png" id="13_0odxb"]
+[ext_resource type="Texture2D" uid="uid://dmbyb6upn2xla" path="res://wheel_assets/symbols/sym_08.png" id="14_lswn8"]
+[ext_resource type="Texture2D" uid="uid://n45y1iwu0v5k" path="res://wheel_assets/symbols/sym_09.png" id="16_a6jrf"]
+[ext_resource type="Texture2D" uid="uid://caiq821vr6cjh" path="res://wheel_assets/symbols/sym_10.png" id="17_xuqvo"]
+[ext_resource type="Texture2D" uid="uid://d0fttd6qra47s" path="res://wheel_assets/symbols/sym_11.png" id="18_qsp4k"]
+[ext_resource type="Texture2D" uid="uid://bvsr6uhn8ye2s" path="res://wheel_assets/symbols/sym_12.png" id="19_kq58d"]
+[ext_resource type="Texture2D" uid="uid://vm7o7o4133el" path="res://wheel_assets/symbols/sym_13.png" id="20_0odxb"]
+[ext_resource type="Texture2D" uid="uid://djqhpjijmw1mn" path="res://wheel_assets/symbols/sym_14.png" id="21_lswn8"]
+[ext_resource type="Texture2D" uid="uid://dc46cmiyrek2r" path="res://wheel_assets/symbols/sym_15.png" id="22_a6jrf"]
+[ext_resource type="Texture2D" uid="uid://bialkwmyhp5sf" path="res://wheel_assets/symbols/sym_16.png" id="23_xuqvo"]
+[ext_resource type="Texture2D" uid="uid://b4qeynsdk2b7h" path="res://wheel_assets/symbols/sym_17.png" id="24_qsp4k"]
+[ext_resource type="Texture2D" uid="uid://cd20r2qpt8ckg" path="res://wheel_assets/symbols/sym_18.png" id="25_kq58d"]
 
 [node name="Main" type="Node2D"]
+script = ExtResource("1_lquwl")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 zoom = Vector2(0.6, 0.6)
@@ -16,6 +38,7 @@ inner_radius = 30.0
 outer_radius = 120.0
 slot_count = 2
 ring_texture = ExtResource("3_lquwl")
+symbol_textures = Array[Texture2D]([ExtResource("4_272bh"), ExtResource("5_5vw27")])
 
 [node name="ring2" parent="." instance=ExtResource("1_h2yge")]
 position = Vector2(-383, -10)
@@ -23,6 +46,7 @@ inner_radius = 120.0
 outer_radius = 230.0
 slot_count = 8
 ring_texture = ExtResource("2_1bvp3")
+symbol_textures = Array[Texture2D]([ExtResource("7_cegan"), ExtResource("8_82xsv"), ExtResource("9_getpj"), ExtResource("10_ryguw"), ExtResource("11_d13ii"), ExtResource("12_1u8w0"), ExtResource("13_0odxb"), ExtResource("14_lswn8")])
 
 [node name="ring3" parent="." instance=ExtResource("1_h2yge")]
 position = Vector2(-383, -10)
@@ -30,6 +54,8 @@ inner_radius = 230.0
 outer_radius = 350.0
 slot_count = 12
 ring_texture = ExtResource("2_lquwl")
+symbol_textures = Array[Texture2D]([ExtResource("7_cegan"), ExtResource("8_82xsv"), ExtResource("9_getpj"), ExtResource("10_ryguw"), ExtResource("11_d13ii"), ExtResource("12_1u8w0"), ExtResource("13_0odxb"), ExtResource("14_lswn8"), ExtResource("16_a6jrf"), ExtResource("17_xuqvo"), ExtResource("18_qsp4k"), ExtResource("19_kq58d")])
 
 [node name="ring4" parent="." instance=ExtResource("1_h2yge")]
 position = Vector2(-381, -7)
+symbol_textures = Array[Texture2D]([ExtResource("7_cegan"), ExtResource("8_82xsv"), ExtResource("9_getpj"), ExtResource("10_ryguw"), ExtResource("11_d13ii"), ExtResource("12_1u8w0"), ExtResource("13_0odxb"), ExtResource("14_lswn8"), ExtResource("16_a6jrf"), ExtResource("17_xuqvo"), ExtResource("18_qsp4k"), ExtResource("19_kq58d"), ExtResource("20_0odxb"), ExtResource("21_lswn8"), ExtResource("22_a6jrf"), ExtResource("23_xuqvo"), ExtResource("24_qsp4k"), ExtResource("25_kq58d")])
