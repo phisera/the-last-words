@@ -26,8 +26,13 @@ func _ready() -> void:
 		s.position = Vector2.from_angle(angle) * mid_radius
 		s.scale = Vector2.ONE * ((outer_radius - inner_radius) * 0.6 / 128.0)
 		add_child(s)
-
-func _input(event: InputEvent) -> void:
+		
+func _process(_delta: float) -> void:
+	for child in get_children():
+		if child is Sprite2D:
+			child.rotation = -rotation
+			
+func _unhandled_input(event: InputEvent) -> void:
 # mouse button pressed or released
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:

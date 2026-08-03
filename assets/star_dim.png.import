@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cxi465k81hary"
-path="res://.godot/imported/sym_good.png-e31e2e0ec602c85ff295c70d7e0b0304.ctex"
+uid="uid://beilyh3vqtyp8"
+path="res://.godot/imported/star_dim.png-bcfe1ea8f19ee26e07bf413f77e6c15f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://wheel_assets/symbols/sym_good.png"
-dest_files=["res://.godot/imported/sym_good.png-e31e2e0ec602c85ff295c70d7e0b0304.ctex"]
+source_file="res://assets/star_dim.png"
+dest_files=["res://.godot/imported/star_dim.png-bcfe1ea8f19ee26e07bf413f77e6c15f.ctex"]
 
 [params]
 

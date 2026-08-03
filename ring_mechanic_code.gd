@@ -14,3 +14,6 @@ func check_guess() -> int:
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept"):
 		print("correct rings: ", check_guess())
+
+func _on_stargaze_button_pressed() -> void:
+	$stargaze.show_result(check_guess())

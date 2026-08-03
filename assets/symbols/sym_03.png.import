@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://lg0u6f2xtvk3"
-path="res://.godot/imported/sym_03.png-424aefea1df9f377de303c5739f9d900.ctex"
+path="res://.godot/imported/sym_03.png-da0f778f9de5365273eca62596bb3076.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://wheel_assets/symbols/sym_03.png"
-dest_files=["res://.godot/imported/sym_03.png-424aefea1df9f377de303c5739f9d900.ctex"]
+source_file="res://assets/symbols/sym_03.png"
+dest_files=["res://.godot/imported/sym_03.png-da0f778f9de5365273eca62596bb3076.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cyspfrehwas3h"
-path="res://.godot/imported/ring_2.png-9cf9af965518c6fcf19a140f7ab5cdc8.ctex"
+uid="uid://d0fttd6qra47s"
+path="res://.godot/imported/sym_11.png-61f60cd94a17fec06ef518eb69b55034.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://wheel_assets/ring_2.png"
-dest_files=["res://.godot/imported/ring_2.png-9cf9af965518c6fcf19a140f7ab5cdc8.ctex"]
+source_file="res://assets/symbols/sym_11.png"
+dest_files=["res://.godot/imported/sym_11.png-61f60cd94a17fec06ef518eb69b55034.ctex"]
 
 [params]
 
