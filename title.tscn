@@ -1,0 +1,68 @@
+[gd_scene load_steps=4 format=3 uid="uid://b4noeq2p58lcr"]
+
+[ext_resource type="Script" uid="uid://c6q2bjn2plm5n" path="res://title.gd" id="1_kpexm"]
+[ext_resource type="Texture2D" uid="uid://d3386jwlabp65" path="res://assets/bg_stars.png" id="1_oyqm6"]
+[ext_resource type="Texture2D" uid="uid://dh74p32eno0xf" path="res://assets/star_particle.png" id="2_kpexm"]
+
+[node name="Title" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_kpexm")
+
+[node name="background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1_oyqm6")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="star particles" type="CPUParticles2D" parent="."]
+position = Vector2(63.0001, 51.0001)
+rotation = 1.85898
+scale = Vector2(14.1768, -5.37215)
+amount = 40
+texture = ExtResource("2_kpexm")
+lifetime = 8.0
+preprocess = 8.0
+emission_shape = 3
+emission_rect_extents = Vector2(600, 10)
+direction = Vector2(0, 1)
+spread = 10.0
+angular_velocity_min = -232.73
+angular_velocity_max = 297.48
+scale_amount_min = 0.5
+scale_amount_max = 0.5
+
+[node name="title" type="Label" parent="."]
+offset_left = 600.0
+offset_top = 132.0
+offset_right = 1230.0
+offset_bottom = 162.0
+text = "The Last Words"
+horizontal_alignment = 1
+
+[node name="start" type="Button" parent="."]
+offset_left = 756.0
+offset_top = 269.0
+offset_right = 1121.0
+offset_bottom = 440.0
+action_mode = 0
+text = "Start"
+
+[node name="quit" type="Button" parent="."]
+offset_left = 753.0
+offset_top = 451.0
+offset_right = 1123.0
+offset_bottom = 628.0
+text = "Quit"
+
+[connection signal="pressed" from="start" to="." method="_on_start_pressed"]

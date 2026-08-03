@@ -1,8 +1,7 @@
 extends Node2D
 
-@onready var rings = [$ring1, $ring2, $ring3, $ring4]
-
-var answer = [0, 0, 0, 0]
+@onready var rings = $rings.get_children()
+@export var answer: Array[int] = [0, 2]
 
 func check_guess() -> int:
 	var correct = 0
