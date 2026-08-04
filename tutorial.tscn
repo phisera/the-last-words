@@ -32,12 +32,14 @@
 [node name="tutorial" type="Node2D"]
 script = ExtResource("1_nghrg")
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="puzzlecamera" type="Camera2D" parent="."]
 zoom = Vector2(0.6, 0.6)
 
-[node name="rings" type="Node2D" parent="."]
+[node name="puzzle" type="CanvasLayer" parent="."]
 
-[node name="ring1" parent="rings" instance=ExtResource("2_qs7l5")]
+[node name="rings" type="Node2D" parent="puzzle"]
+
+[node name="ring1" parent="puzzle/rings" instance=ExtResource("2_qs7l5")]
 position = Vector2(-383, -9)
 inner_radius = 30.0
 outer_radius = 120.0
@@ -45,17 +47,17 @@ slot_count = 2
 ring_texture = ExtResource("3_k62om")
 symbol_textures = Array[Texture2D]([ExtResource("4_bb16k"), ExtResource("5_0yspx")])
 
-[node name="ring4" parent="rings" instance=ExtResource("2_qs7l5")]
+[node name="ring4" parent="puzzle/rings" instance=ExtResource("2_qs7l5")]
 position = Vector2(-381, -7)
 slot_count = 6
 ring_texture = ExtResource("6_pm7ge")
 symbol_textures = Array[Texture2D]([ExtResource("7_brok5"), ExtResource("8_e3xdn"), ExtResource("9_12dxd"), ExtResource("10_bsapx"), ExtResource("11_em2yn"), ExtResource("12_gdd2h"), ExtResource("13_7xxcv"), ExtResource("14_jl032"), ExtResource("15_foqjq"), ExtResource("16_b2tru"), ExtResource("17_fac2q"), ExtResource("18_85t2i"), ExtResource("19_8kc7p"), ExtResource("20_ermjs"), ExtResource("21_cd6k6"), ExtResource("22_7t0w2"), ExtResource("23_ptw4k"), ExtResource("24_0l7fi")])
 
-[node name="pointer" type="Sprite2D" parent="."]
+[node name="pointer" type="Sprite2D" parent="puzzle"]
 position = Vector2(-385, -495)
 texture = ExtResource("25_nscyd")
 
-[node name="stargaze button" type="Button" parent="."]
+[node name="stargaze button" type="Button" parent="puzzle"]
 offset_left = 30.0
 offset_top = 414.0
 offset_right = 372.0
@@ -96,5 +98,5 @@ offset_right = 1118.0
 offset_bottom = 611.0
 text = "stop stargazing"
 
-[connection signal="pressed" from="stargaze button" to="." method="_on_stargaze_button_pressed"]
+[connection signal="pressed" from="puzzle/stargaze button" to="." method="_on_stargaze_button_pressed"]
 [connection signal="pressed" from="stargaze/return button" to="stargaze" method="_on_return_button_pressed"]

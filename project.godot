@@ -14,8 +14,14 @@ config/name="The Last Words"
 run/main_scene="uid://b4noeq2p58lcr"
 config/features=PackedStringArray("4.4", "Mobile")
 
+[autoload]
+
+Game="*res://game.gd"
+
 [display]
 
+window/size/viewport_width=1280
+window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
