@@ -6,7 +6,7 @@ func _ready() -> void:
 	print("pos: ", cam.global_position, "  zoom: ", cam.zoom)
 
 func _on_start_button_pressed() -> void:
-	get_tree().change_scene_to_file("tutorial.tscn")
+	get_tree().change_scene_to_file("intro.tscn")
 
 func _on_continue_pressed() -> void:
 	if Game.current_reading == 0:
