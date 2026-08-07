@@ -1,5 +1,7 @@
 class_name DialogueManagerExampleBalloon extends CanvasLayer
+
 ## A basic dialogue balloon for use with Dialogue Manager.
+## Canvas is 1280 x 720.
 
 
 ## The dialogue resource
@@ -19,6 +21,52 @@ class_name DialogueManagerExampleBalloon extends CanvasLayer
 
 ## The action to use to skip typing the dialogue
 @export var skip_action: StringName = &"ui_cancel"
+
+
+# ─────────────────────────── CUSTOM ───────────────────────────
+# Styles are built in code from the PNGs. No .tres files, no Inspector slots.
+const STAR_TEX_PATH := "res://assets/box_cream.png"
+const MC_TEX_PATH := "res://assets/box_cyan.png"
+
+## How much of the PNG's edge is treated as the un-stretchable border.
+const NINE_SLICE_MARGIN := 56.0
+## Padding between the bubble's edge and the text. Turn this down if it looks fat.
+const CONTENT_PADDING := 30.0
+## Extra padding at the top, to sit under the character name.
+const CONTENT_PADDING_TOP := 20.0
+
+# Fallback colours, straight from the palette.
+const NAVY := Color("1a2278")
+const CYAN := Color("c9f3f9")
+const CREAM := Color("faf0dc")
+
+## Turn off once the bubble is behaving.
+@export var debug_bubble: bool = false
+
+## Anyone not in this list is treated as the cartomancer.
+const STAR_NAMES: Array[String] = ["Star", "Mother", "???"]
+
+## Fixed bubble width. Height follows the text.
+const BUBBLE_WIDTH := 360.0
+## Where the star's bubble sits. Canvas is 1280 x 720.
+const POS_STAR := Vector2(60.0, 70.0)
+## Vertical position of the cartomancer's bubble.
+const MC_Y := 340.0
+## Gap from the right edge.
+const RIGHT_MARGIN := 60.0
+## How long the pop takes.
+const POP_TIME := 0.22
+
+## The node we move and scale.
+@onready var bubble: Control = $Balloon/MarginContainer
+## The node we re-skin.
+@onready var bubble_panel: Control = $Balloon/MarginContainer/PanelContainer
+
+var star_style: StyleBox
+var mc_style: StyleBox
+var _bubble_tween: Tween
+# ──────────────────────────────────────────────────────────────
+
 
 ## A sound player for voice lines (if they exist).
 @onready var audio_stream_player: AudioStreamPlayer = %AudioStreamPlayer
@@ -73,6 +121,16 @@ var mutation_cooldown: Timer = Timer.new()
 
 func _ready() -> void:
 	balloon.hide()
+
+	_build_bubble_styles()
+	_trim_inner_padding()
+
+	# The bubble inherits Full Rect anchors from the example layout, which makes
+	# Godot recompute its size every layout pass and discard anything we set.
+	# Top Left frees position and size for us to drive.
+	if bubble != null:
+		bubble.set_anchors_preset(Control.PRESET_TOP_LEFT, false)
+
 	Engine.get_singleton("DialogueManager").mutated.connect(_on_mutated)
 
 	# If the responses menu doesn't have a next action set, use this one
@@ -126,6 +184,7 @@ func apply_dialogue_line() -> void:
 	mutation_cooldown.stop()
 
 	progress.hide()
+
 	is_waiting_for_input = false
 	balloon.focus_mode = Control.FOCUS_ALL
 	balloon.grab_focus()
@@ -142,8 +201,14 @@ func apply_dialogue_line() -> void:
 	# Show our balloon
 	balloon.show()
 	will_hide_balloon = false
-
 	dialogue_label.show()
+
+	# ── CUSTOM ──
+	# Label visible but with no characters revealed, so the bubble can measure
+	# itself against the full text without the player seeing it flash.
+	dialogue_label.visible_ratio = 0.0
+	await apply_bubble(dialogue_line.character)
+
 	if not dialogue_line.text.is_empty():
 		dialogue_label.type_out()
 		await dialogue_label.finished_typing
@@ -170,6 +235,112 @@ func apply_dialogue_line() -> void:
 ## Go to the next line
 func next(next_id: String) -> void:
 	dialogue_line = await dialogue_resource.get_next_dialogue_line(next_id, temporary_game_states)
+
+
+# ─────────────────────────── CUSTOM ───────────────────────────
+
+func _build_bubble_styles() -> void:
+	star_style = _style_from(STAR_TEX_PATH, CYAN)
+	mc_style = _style_from(MC_TEX_PATH, CREAM)
+
+	if debug_bubble:
+		print("[bubble] star_style = ", star_style)
+		print("[bubble] mc_style   = ", mc_style)
+
+
+## Nine-sliced texture if the PNG is there, otherwise a flat coloured box.
+func _style_from(texture_path: String, fallback_colour: Color) -> StyleBox:
+	var sb: StyleBox
+
+	if ResourceLoader.exists(texture_path):
+		var tex: Texture2D = load(texture_path)
+		if tex != null:
+			var tsb := StyleBoxTexture.new()
+			tsb.texture = tex
+			tsb.texture_margin_left = NINE_SLICE_MARGIN
+			tsb.texture_margin_top = NINE_SLICE_MARGIN
+			tsb.texture_margin_right = NINE_SLICE_MARGIN
+			tsb.texture_margin_bottom = NINE_SLICE_MARGIN
+			sb = tsb
+
+	if sb == null:
+		var flat := StyleBoxFlat.new()
+		flat.bg_color = fallback_colour
+		flat.border_color = NAVY
+		flat.set_border_width_all(6)
+		flat.set_corner_radius_all(28)
+		sb = flat
+
+	# StyleBoxTexture defaults its content inset to match the texture margins,
+	# which would be 56px of padding on every side. Set it explicitly.
+	sb.content_margin_left = CONTENT_PADDING
+	sb.content_margin_right = CONTENT_PADDING
+	sb.content_margin_top = CONTENT_PADDING_TOP
+	sb.content_margin_bottom = CONTENT_PADDING
+
+	return sb
+
+
+## The example balloon nests MarginContainers that add their own padding on top
+## of the stylebox. Zero them so CONTENT_PADDING is the only thing in play.
+func _trim_inner_padding() -> void:
+	if bubble_panel == null:
+		return
+	for child in bubble_panel.get_children():
+		if child is MarginContainer:
+			for side in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
+				child.add_theme_constant_override(side, 0)
+
+
+## Skin, size, position and pop the bubble for whoever is speaking.
+func apply_bubble(who: String) -> void:
+	if bubble == null or bubble_panel == null:
+		return
+
+	var is_star: bool = who in STAR_NAMES
+	var style: StyleBox = star_style if is_star else mc_style
+
+	if debug_bubble:
+		print("[bubble] who='", who, "'  is_star=", is_star, "  style=", style)
+
+	if style != null:
+		bubble_panel.add_theme_stylebox_override("panel", style)
+
+	# Cancel any pop still running, so they can't stack.
+	if _bubble_tween != null and _bubble_tween.is_valid():
+		_bubble_tween.kill()
+
+	# Hide instantly — no frame of a full-size bubble in the old position.
+	bubble.scale = Vector2.ZERO
+
+	# Fix the width, wait a frame for the text to rewrap at that width,
+	# then take the height the wrapped text needs.
+	bubble.size.x = BUBBLE_WIDTH
+	await get_tree().process_frame
+
+	if not is_inside_tree():
+		return
+
+	bubble.size.y = bubble.get_combined_minimum_size().y
+
+	if is_star:
+		bubble.position = POS_STAR
+	else:
+		var screen_w: float = get_viewport().get_visible_rect().size.x
+		bubble.position = Vector2(screen_w - bubble.size.x - RIGHT_MARGIN, MC_Y)
+
+	# Pop from the bottom centre.
+	bubble.pivot_offset = Vector2(bubble.size.x * 0.5, bubble.size.y)
+
+	_bubble_tween = create_tween()
+	_bubble_tween.tween_property(bubble, "scale", Vector2.ONE, POP_TIME) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	# Timer rather than tween.finished — a killed tween never emits it, which
+	# would leave the dialogue stuck forever.
+	await get_tree().create_timer(POP_TIME).timeout
+
+# ──────────────────────────────────────────────────────────────
 
 
 #region Signals

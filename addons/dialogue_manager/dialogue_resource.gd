@@ -4,7 +4,6 @@
 ## A collection of dialogue lines for use with [code]DialogueManager[/code].
 class_name DialogueResource extends Resource
 
-
 const DialogueLine = preload("./dialogue_line.gd")
 
 ## A list of state shortcuts

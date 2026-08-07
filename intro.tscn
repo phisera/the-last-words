@@ -1,17 +1,13 @@
-[gd_scene load_steps=9 format=3 uid="uid://d3rveybstejpk"]
+[gd_scene load_steps=5 format=3 uid="uid://d3rveybstejpk"]
 
 [ext_resource type="Script" uid="uid://drh8klkxakb5l" path="res://intro.gd" id="1_s2ta7"]
+[ext_resource type="Resource" uid="uid://bnkrdnm3aw7s" path="res://intro.dialogue" id="2_dk2oa"]
 [ext_resource type="Texture2D" uid="uid://28l66qrtx0ju" path="res://assets/bg_street_night.png" id="2_dpxxx"]
-[ext_resource type="Texture2D" uid="uid://6fkupwb6aldr" path="res://assets/box_cyan.png" id="2_u2rf6"]
-[ext_resource type="Texture2D" uid="uid://cqip2s75g8iuk" path="res://assets/tail_cyan.png" id="3_y6ycx"]
-[ext_resource type="FontFile" uid="uid://b2qbmpcexhqfi" path="res://assets/Sniglet-Regular.ttf" id="4_dpxxx"]
-[ext_resource type="FontFile" uid="uid://dvg4upeinkmna" path="res://assets/Sniglet-ExtraBold.ttf" id="5_dk2oa"]
-[ext_resource type="Script" uid="uid://ccwm4dkx4aqm8" path="res://rich_text_label.gd" id="6_7ufi4"]
-[ext_resource type="Script" uid="uid://g32um0mltv5d" path="res://addons/dialogue_manager/dialogue_label.gd" id="8_dk2oa"]
+[ext_resource type="PackedScene" uid="uid://q8u18f5sn3hp" path="res://balloon.tscn" id="4_0a7ni"]
 
 [node name="Intro" type="Node2D"]
 script = ExtResource("1_s2ta7")
-dialogue = ["???: I finally found you", "Cartomancer: Huh? Who are you", "really? you don't know?"]
+dialogue_resource = ExtResource("2_dk2oa")
 
 [node name="background" type="TextureRect" parent="."]
 offset_right = 721.0
@@ -26,57 +22,6 @@ offset_bottom = 40.0
 
 [node name="player" type="Sprite2D" parent="."]
 
-[node name="star_text" type="Control" parent="."]
-layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
-
-[node name="body" type="NinePatchRect" parent="star_text"]
-offset_left = -20.0
-offset_top = -33.0
-offset_right = 92.0
-offset_bottom = 79.0
-texture = ExtResource("2_u2rf6")
-region_rect = Rect2(0, 0, 192, 192)
-patch_margin_left = 56
-patch_margin_top = 56
-patch_margin_right = 56
-patch_margin_bottom = 56
-
-[node name="tail" type="TextureRect" parent="star_text"]
-layout_mode = 0
-offset_left = 12.0
-offset_top = 47.0
-offset_right = 56.0
-offset_bottom = 91.0
-rotation = 0.0456185
-texture = ExtResource("3_y6ycx")
-expand_mode = 1
-
-[node name="MarginContainer" type="MarginContainer" parent="star_text"]
-layout_mode = 0
-offset_left = 14.0
-offset_top = 14.0
-offset_right = 54.0
-offset_bottom = 60.0
-
-[node name="text" type="RichTextLabel" parent="star_text/MarginContainer"]
-layout_mode = 2
-theme_override_fonts/normal_font = ExtResource("4_dpxxx")
-theme_override_fonts/italics_font = ExtResource("4_dpxxx")
-theme_override_fonts/bold_italics_font = ExtResource("4_dpxxx")
-theme_override_fonts/bold_font = ExtResource("5_dk2oa")
-text = "woware "
-fit_content = true
-script = ExtResource("6_7ufi4")
-
-[node name="DialogueLabel" type="RichTextLabel" parent="star_text/MarginContainer"]
-layout_mode = 2
-script = ExtResource("8_dk2oa")
-skip_pause_at_abbreviations = PackedStringArray("Mr", "Mrs", "Ms", "Dr", "etc", "eg", "ex")
-metadata/_custom_type_script = "uid://g32um0mltv5d"
-
 [node name="player_text" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 0
@@ -84,3 +29,6 @@ offset_left = 149.0
 offset_top = -7.0
 offset_right = 189.0
 offset_bottom = 33.0
+
+[node name="balloon" parent="." instance=ExtResource("4_0a7ni")]
+dialogue_resource = ExtResource("2_dk2oa")
