@@ -1,12 +1,12 @@
 extends Node2D
 
-const BALLOON := preload("res://balloon.tscn")
+const BALLOON := preload("res://scenes/balloon.tscn")
 
 @export var dialogue_resource: DialogueResource
-@export_file("*.tscn") var next_scene: String = "res://tutorial.tscn"
+@export_file("*.tscn") var next_scene: String = "res://scenes/tutorial.tscn"
 
 ## Shown above the text box.
-@export var prompt_text: String = "what should I call you?"
+@export var prompt_text: String = "what is your name?"
 
 # Palette
 const NAVY := Color("1a2278")
@@ -77,10 +77,11 @@ func _on_name_submitted(new_text: String) -> void:
 		if game != null:
 			game.player_name = cleaned
 		else:
-			push_warning("[intro] No Game autoload — the name won't persist between scenes.")
+			push_warning("No Game autoload")
 
 	_name_layer.visible = false
 	_start_dialogue("intro_2")
+
 
 func _build_name_prompt() -> void:
 	_name_layer = CanvasLayer.new()
@@ -95,15 +96,15 @@ func _build_name_prompt() -> void:
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_name_layer.add_child(dim)
 
-	# Centre the box on screen.
-	var centre := CenterContainer.new()
-	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
-	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_name_layer.add_child(centre)
+	# Center the box on screen.
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_name_layer.add_child(center)
 
 	_name_box = PanelContainer.new()
 	_name_box.add_theme_stylebox_override("panel", _panel_style())
-	centre.add_child(_name_box)
+	center.add_child(_name_box)
 
 	var pad := MarginContainer.new()
 	for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:

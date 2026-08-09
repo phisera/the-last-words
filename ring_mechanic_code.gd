@@ -9,8 +9,7 @@ func _ready() -> void:
 	$stargaze.visible = false
 	var cam := get_viewport().get_camera_2d()
 	print("cam ", cam.name, " pos ", cam.global_position, " zoom ", cam.zoom)
-	print("viewport ", get_viewport_rect().size)
-
+	
 func check_guess() -> int:
 	var correct = 0
 	for i in rings.size():

@@ -1,0 +1,252 @@
+~ tutorial_start
+
+Mother: You have all the tools you need in your workplace already. Let me show you around.
+Mother: Here's the wheel. It typically has 4 rings. Though I made it easy on you so you start with 2.
+Player: What do the rings mean?
+Mother: The ring on the inside has two options: good and bad.
+Player: No "morally gray" option?
+Mother: No.
+Mother: Then, the 2nd ring represents their childhood. The 3rd represents the middle of their life, and the final ring represents before death, whenever that is.
+Mother: This wheel only has 2 rings. The 1st ring and the final ring. The final ring has a reduced number of symbols to make it easier for you.
+Player: These symbols…
+Mother: Yes, these are tarot symbols, which I'm sure you're familiar with. You may check the guide to see what they mean. Different wheels have different sets of symbols.
+Mother: In order to send the letter, you must go through clues provided by a mystical being to figure out who the star is and the events that happened in their life. You must correctly align the wheel.
+Mother: You may check to see if your answer is correct by stargazing. Be careful. You only have a few stargazing attempts before your magic runs out.
+Mother: And, you will not know which ring is correct when you stargaze. Only the amount of rings you get correct.
+Player: Is that it?
+Mother: Once you are ready to send a letter, you must choose who to send it to.
+Player: How do I know who to send it to?
+Mother: You have to figure out who they wish to send it to.
+Mother: Now, you can practice on me! Please send my letter.
+Player: …
+Player: So how do I get the clues from a mystical being?
+Mother: Go to your potion drawer and drink the sleeping potion.
+Player: Right…
+
+=> END
+
+~ dream_enter
+
+It isn't dark, exactly. It's the warm kind of dark — the kind behind your eyelids with a lamp on.
+Three things are here. Only three.
+Player: Okay.
+Player: Detective skills.
+
+=> clue_one
+
+
+~ clue_one
+
+# ARTIFACT: a phone, face-up, screen still lit. Player scrolls the thread.
+
+RUTH: hows the room?
+ME: painted it AGAIN!
+RUTH: the streaky thing?
+ME: yeah
+ME: it just keep…
+ME: i need it to be perfect
+RUTH: a lot of people want their first kid to be perfect
+RUTH: it's okay just don't overwork yourself
+ME: thanks.
+
+Read 11:04pm.
+
+Player: So.
+
+- First kid. So there's no brother.
+	Player: Ruth says it outright. First kid.
+	Player: Which means there's nobody older to send anything to.
+	Player: One down.
+- She painted it twice over a streak.
+	Player: Nobody does that for something they're unsure about.
+	Player: And Ruth says first kid — so no brother. One down.
+- Only two people in this whole conversation.
+	Player: A friend. Not a partner. Not family.
+	Player: And "first kid," so no brother either.
+	Player: Hm.
+
+=> clue_two
+
+
+~ clue_two
+
+# ARTIFACT A: discharge summary, folded into eighths, creases gone soft
+# ARTIFACT B: registration of stillbirth, pink carbon copy
+# ARTIFACT C: a wall calendar, February, one date circled hard in red
+
+A sheet of paper, folded and unfolded so many times the creases have gone soft.
+
+MERCY GENERAL — DISCHARGE SUMMARY
+Gestation at delivery: 39 weeks + 2
+Presented: 03:40
+Delivered: 04:12
+Outcome: stillbirth. No fetal heart tones on admission.
+Noted at interview: reduced fetal movement, onset approx. 3 days prior.
+
+Under it, a pink carbon copy. Softer paper, filled in by somebody else's hand.
+
+REGISTRATION OF STILLBIRTH
+Mother: ————
+Father: not registered
+Informant / next of kin: RUTH ———— (friend)
+
+And beside them, a calendar. February. Still turned to February.
+The 14th is circled twice in red, hard enough to score the paper.
+Written across it, in the same red: SHE'S HERE!!!!
+The 12th has nothing on it at all.
+
+Player: …Two days.
+
+- There's no father on this.
+	Player: Not registered. And Ruth signed as next of kin.
+	Player: Nobody leaves that blank by accident.
+	Player: No brother, no father. That leaves one.
+- She never got past the beginning.
+	Player: Everything ready. The room, the calendar, all those exclamation marks.
+	Player: And none of it ever started.
+	Player: There's a card for that. The last one — upside down it means the opposite of an ending.
+- Three days.
+	Player: Reduced movement, three days before she came in.
+	Player: …
+	Player: That's probably nothing. People get frightened. People wait.
+	Player: Probably nothing.
+
+Player: Careful with that outer ring, though. The right way up, that card means the end.
+Player: Half this job is knowing which way up a thing sits.
+
+=> clue_three
+
+
+~ clue_three
+
+# ARTIFACT: a hospital ID bracelet. Show it actual size if you can.
+
+The last thing is small enough that it takes a moment to find.
+A hospital bracelet. The band is sized for something about as thick as two fingers.
+
+BABY OF ————
+
+The surname has worn away. Where the first name goes, there is nothing.
+There was never anything.
+
+Player: They never named her.
+
+# Not an object. Change the presentation entirely — sound and warmth, nothing to hold.
+
+The last one isn't a thing you can pick up.
+
+Warmth, first. Then a sound like a kettle heard from underwater.
+Someone singing, badly, in another room, and not stopping when they get it wrong.
+A door. A dog. A television left on so the quiet wouldn't be so quiet.
+
+And closer than any of it — a voice saying one word. Over and over. Hundreds of times.
+Not to name her.
+To name itself.
+
+Player: …
+Player: Oh.
+
+# The memory doesn't stop where it should.
+
+It doesn't end there.
+The warm dark goes quiet. Not silent — quiet. The television is off.
+The voice is still close, but it isn't singing now, and it isn't saying the word.
+It's on the phone, and it's saying: I can't feel her.
+Then: since Saturday.
+Then, much smaller: I know. I know. I just wanted a bit longer where I didn't know.
+
+Three days of that. Then a taxi at half three in the morning.
+
+Player: …
+
+- She waited.
+	Player: Three days of knowing and not going in.
+	Player: I don't know what that is. Grief that started early. Fear.
+	Player: It isn't mine to name.
+- She's the baby. She was never the mother.
+	Player: She's been calling herself the only word she ever heard.
+	Player: Nine months of it, and nothing else to learn.
+	Player: She thought it was her name.
+- The baby never heard that part.
+	Player: No. She was already gone by then.
+	Player: Everything she got was the singing and the kettle and the word.
+	Player: She doesn't know. She still doesn't know.
+
+Player: And the letter's for her. The woman on the phone.
+Player: There's nobody else in this entire reading.
+
+Player: Inside ring, then. Good or bad.
+Player: …
+Player: I know what I want to put down.
+
+=> END
+
+
+# ─────────────────────────── back in the shop ───────────────────────────
+
+~ wake
+
+Mother: Oh good, you're back! You were making a face.
+Player: Was I.
+Mother: A very serious one. Did it work? Did you get them?
+Player: I got them.
+
+- I know who you are.
+	Mother: Of course you do! I'm mother.
+	Player: …
+	Mother: What? Why are you looking at me like that?
+- Who painted the room yellow?
+	Mother: I don't know what that means.
+	Mother: I don't! I'm not being cute about it. I don't know.
+	Player: No. I believe you.
+- Nothing. Let's do the wheel.
+	Mother: That's the spirit!
+
+Mother: Go on then. Inside ring first — that's just what kind of life it was.
+Mother: Then the outer one. What it was, right at the end.
+Mother: Easy!
+
+=> END
+
+
+~ wrong_guess
+
+Mother: Not quite! Try again.
+Mother: You've got a few more looks in you. Don't waste them.
+
+=> END
+
+
+~ out_of_attempts
+
+Mother: Oh.
+Mother: That's the magic gone, then.
+Mother: You can still send it. You just have to send it on what you think, not what you know.
+Player: That's how most people do it.
+Mother: Yes.
+
+=> END
+
+
+~ before_sending
+
+Player: Last chance to not do this.
+Player: …
+Player: No. It isn't mine to hold onto.
+Player: She wrote it. She gets to send it.
+
+=> END
+
+
+~ letter_sent
+
+Mother: Oh.
+Mother: Oh, it's going. Look at it go.
+Player: Do you want to know what it said?
+Mother: I wrote it.
+Player: You don't remember writing it.
+Mother: …
+Mother: No.
+Mother: Read it to me?
+
+=> END
