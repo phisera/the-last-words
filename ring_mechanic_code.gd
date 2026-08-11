@@ -1,7 +1,7 @@
 extends Node2D
 
 @onready var rings = $puzzle/rings.get_children()
-@export var answer: Array[int] = [0, 2]
+@export var answer: Array[int] = [0, 2, 6, 10]
 @onready var camera: Camera2D = $puzzlecamera
 
 func _ready() -> void:

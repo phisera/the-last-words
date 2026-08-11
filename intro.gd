@@ -3,7 +3,7 @@ extends Node2D
 const BALLOON := preload("res://scenes/balloon.tscn")
 
 @export var dialogue_resource: DialogueResource
-@export_file("*.tscn") var next_scene: String = "res://scenes/tutorial.tscn"
+@export_file("*.tscn") var next_scene: String = "res://scenes/story1.tscn"
 
 ## Shown above the text box.
 @export var prompt_text: String = "what is your name?"

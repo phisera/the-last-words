@@ -3,7 +3,6 @@ class_name Balloon extends CanvasLayer
 ## A basic dialogue balloon for use with Dialogue Manager.
 ## Canvas is 1280 x 720.
 
-
 ## The dialogue resource
 @export var dialogue_resource: DialogueResource
 
@@ -22,15 +21,12 @@ class_name Balloon extends CanvasLayer
 ## The action to use to skip typing the dialogue
 @export var skip_action: StringName = &"ui_cancel"
 
-
-# ─────────────────────────── CUSTOM ───────────────────────────
-# Styles are built in code from the PNGs. No .tres files, no Inspector slots.
 const STAR_TEX_PATH := "res://assets/box_cream.png"
 const MC_TEX_PATH := "res://assets/box_cyan.png"
 
 ## How much of the PNG's edge is treated as the un-stretchable border.
 const NINE_SLICE_MARGIN := 56.0
-## Padding between the bubble's edge and the text. Turn this down if it looks fat.
+## Padding between the bubble's edge and the text.
 const CONTENT_PADDING := 30.0
 ## Extra padding at the top, to sit under the character name.
 const CONTENT_PADDING_TOP := 20.0
@@ -46,14 +42,21 @@ const CREAM := Color("faf0dc")
 ## Anyone not in this list is treated as the cartomancer.
 const STAR_NAMES: Array[String] = ["Star", "Mother", "???"]
 
-## Fixed bubble width. Height follows the text.
-const BUBBLE_WIDTH := 360.0
-## Where the star's bubble sits. Canvas is 1280 x 720.
-const POS_STAR := Vector2(60.0, 70.0)
-## Vertical position of the cartomancer's bubble.
-const MC_Y := 340.0
-## Gap from the right edge.
-const RIGHT_MARGIN := 60.0
+## Star's bubble: wider, top-left corner anchored, grows downward.
+const STAR_WIDTH := 420.0
+const POS_STAR := Vector2(600.0, 80.0)
+
+## Cartomancer's bubble: anchored by its BOTTOM edge so it always sits just
+## above her head however tall the text is.
+const MC_WIDTH := 380.0
+const MC_LEFT := 70.0
+const MC_BOTTOM := 395.0
+## Roughly where her head is, in bubble-local x — the pop grows out from here.
+const MC_PIVOT_X := 140.0
+
+## Never let a long line push a bubble off the top of the screen.
+const TOP_LIMIT := 20.0
+
 ## How long the pop takes.
 const POP_TIME := 0.22
 
@@ -65,8 +68,6 @@ const POP_TIME := 0.22
 var star_style: StyleBox
 var mc_style: StyleBox
 var _bubble_tween: Tween
-# ──────────────────────────────────────────────────────────────
-
 
 ## A sound player for voice lines (if they exist).
 @onready var audio_stream_player: AudioStreamPlayer = %AudioStreamPlayer
@@ -240,8 +241,8 @@ func next(next_id: String) -> void:
 # ─────────────────────────── CUSTOM ───────────────────────────
 
 func _build_bubble_styles() -> void:
-	star_style = _style_from(STAR_TEX_PATH, CYAN)
-	mc_style = _style_from(MC_TEX_PATH, CREAM)
+	star_style = _style_from(STAR_TEX_PATH, CREAM)
+	mc_style = _style_from(MC_TEX_PATH, CYAN)
 
 	if debug_bubble:
 		print("[bubble] star_style = ", star_style)
@@ -315,7 +316,7 @@ func apply_bubble(who: String) -> void:
 
 	# Fix the width, wait a frame for the text to rewrap at that width,
 	# then take the height the wrapped text needs.
-	bubble.size.x = BUBBLE_WIDTH
+	bubble.size.x = STAR_WIDTH if is_star else MC_WIDTH
 	await get_tree().process_frame
 
 	if not is_inside_tree():
@@ -324,13 +325,17 @@ func apply_bubble(who: String) -> void:
 	bubble.size.y = bubble.get_combined_minimum_size().y
 
 	if is_star:
+		# Top-left anchored, up and to the right, clear of the star sprite.
 		bubble.position = POS_STAR
+		# Pop out from the corner nearest the star.
+		bubble.pivot_offset = Vector2(bubble.size.x, 0.0)
 	else:
-		var screen_w: float = get_viewport().get_visible_rect().size.x
-		bubble.position = Vector2(screen_w - bubble.size.x - RIGHT_MARGIN, MC_Y)
-
-	# Pop from the bottom centre.
-	bubble.pivot_offset = Vector2(bubble.size.x * 0.5, bubble.size.y)
+		# Bottom anchored, so it always sits just above her head no matter how
+		# many lines the text wraps to.
+		var y: float = max(TOP_LIMIT, MC_BOTTOM - bubble.size.y)
+		bubble.position = Vector2(MC_LEFT, y)
+		# Pop out from just above her head rather than the middle.
+		bubble.pivot_offset = Vector2(MC_PIVOT_X, bubble.size.y)
 
 	_bubble_tween = create_tween()
 	_bubble_tween.tween_property(bubble, "scale", Vector2.ONE, POP_TIME) \

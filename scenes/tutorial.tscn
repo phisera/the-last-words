@@ -16,10 +16,12 @@
 [ext_resource type="Texture2D" uid="uid://bjqdlerxfrhtd" path="res://assets/backgrounds/bg_wheel_desk.png" id="18_g52lx"]
 [ext_resource type="Texture2D" uid="uid://clqvmi4v837ow" path="res://assets/props/book_closed.png" id="19_dudfa"]
 [ext_resource type="Script" uid="uid://ds1xqiutnmn5s" path="res://assets/book_button.gd" id="20_5gpbq"]
-[ext_resource type="Texture2D" uid="uid://cemmush5n7ro5" path="res://assets/props/pointer.png" id="25_nscyd"]
 [ext_resource type="Script" uid="uid://b185tg3qiiyg3" path="res://stargaze.gd" id="26_nrq6j"]
 [ext_resource type="Texture2D" uid="uid://dte3ysi4bs2w2" path="res://assets/props/star_lit.png" id="27_45gh2"]
 [ext_resource type="Texture2D" uid="uid://beilyh3vqtyp8" path="res://assets/props/star_dim.png" id="28_go70q"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_yq6so"]
+load_path = "res://.godot/imported/pointer.png-fcfc0bb16e1067c568c6a64460f9903c.ctex"
 
 [node name="tutorial" type="Node2D"]
 script = ExtResource("1_nghrg")
@@ -51,7 +53,7 @@ symbol_textures = Array[Texture2D]([ExtResource("7_brok5"), ExtResource("8_e3xdn
 
 [node name="pointer" type="Sprite2D" parent="puzzle"]
 position = Vector2(4, -498)
-texture = ExtResource("25_nscyd")
+texture = SubResource("CompressedTexture2D_yq6so")
 
 [node name="stargaze" type="CanvasLayer" parent="."]
 layer = 2

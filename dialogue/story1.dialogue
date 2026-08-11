@@ -1,15 +1,15 @@
-~ tutorial_start
+~ story1_start
 
-Mother: You have all the tools you need in your workplace already. Let me show you around.
-Mother: Here's the wheel. It typically has 4 rings. Though I made it easy on you so you start with 2.
+Mother: You have all the tools you need in your workplace already. Let me show you around in case you forgot.
+Mother: Here's the wheel. It typically has 4 rings.
 Player: What do the rings mean?
 Mother: The ring on the inside has two options: good and bad.
 Player: No "morally gray" option?
-Mother: No.
+Mother: Isn't everyone morally gray?
 Mother: Then, the 2nd ring represents their childhood. The 3rd represents the middle of their life, and the final ring represents before death, whenever that is.
-Mother: This wheel only has 2 rings. The 1st ring and the final ring. The final ring has a reduced number of symbols to make it easier for you.
 Player: These symbols…
-Mother: Yes, these are tarot symbols, which I'm sure you're familiar with. You may check the guide to see what they mean. Different wheels have different sets of symbols.
+Mother: Yes, these are tarot symbols, which I'm sure you're familiar with. It's your job after all. 
+Mother: You may check the guide to see what they mean. Each story has a different combination of symbols.
 Mother: In order to send the letter, you must go through clues provided by a mystical being to figure out who the star is and the events that happened in their life. You must correctly align the wheel.
 Mother: You may check to see if your answer is correct by stargazing. Be careful. You only have a few stargazing attempts before your magic runs out.
 Mother: And, you will not know which ring is correct when you stargaze. Only the amount of rings you get correct.
@@ -20,7 +20,7 @@ Mother: You have to figure out who they wish to send it to.
 Mother: Now, you can practice on me! Please send my letter.
 Player: …
 Player: So how do I get the clues from a mystical being?
-Mother: Go to your potion drawer and drink the sleeping potion.
+Mother: Drink the sleeping potion.
 Player: Right…
 
 => END

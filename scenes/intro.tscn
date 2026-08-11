@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://drh8klkxakb5l" path="res://intro.gd" id="1_s2ta7"]
 [ext_resource type="Resource" uid="uid://bnkrdnm3aw7s" path="res://dialogue/intro.dialogue" id="2_dk2oa"]
-[ext_resource type="Texture2D" uid="uid://28l66qrtx0ju" path="res://assets/backgrounds/bg_street_night.png" id="2_dpxxx"]
+[ext_resource type="Texture2D" uid="uid://ot7tmsswnt2a" path="res://assets/backgrounds/bg_intro_scene.png" id="3_i2l1n"]
 [ext_resource type="PackedScene" uid="uid://q8u18f5sn3hp" path="res://scenes/balloon.tscn" id="4_0a7ni"]
 
 [node name="Intro" type="Node2D"]
@@ -12,7 +12,7 @@ dialogue_resource = ExtResource("2_dk2oa")
 [node name="background" type="TextureRect" parent="."]
 offset_right = 721.0
 offset_bottom = 389.0
-texture = ExtResource("2_dpxxx")
+texture = ExtResource("3_i2l1n")
 
 [node name="cutscene" type="VideoStreamPlayer" parent="."]
 offset_right = 40.0

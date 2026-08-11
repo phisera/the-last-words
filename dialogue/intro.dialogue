@@ -11,7 +11,7 @@ Cartomancer: What are you exactly?
 Cartomancer: Stars don't talk.
 ???: Most don't. But I'm a special star looking for you!
 Cartomancer: Me? What for?
-???: You're a stargazer. I need you to send my letter.
+???: You're a [b]stargazer[/b]. I need you to send my letter.
 Cartomancer: I think you need to go to the post office for that.
 ???: No, you see. I don't know who to send it to.
 Cartomancer: Why would I know?
@@ -21,7 +21,7 @@ Cartomancer: And if I don't?
 Cartomancer: ...
 Cartomancer: Lead the way.
 Cartomancer: What's your name by the way?
-???: I'm not sure. You can call me mother.
+???: I'm not sure. You can call me [b]mother[/b].
 Mother: What's your name?
  
 => END

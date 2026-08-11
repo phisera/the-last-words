@@ -12,7 +12,7 @@ func _on_continue_pressed() -> void:
 	if Game.current_reading == 0:
 		get_tree().change_scene_to_file("res://intro.tscn")
 	if Game.current_reading == 1:
-		get_tree().change_scene_to_file("res://main.tscn")
+		get_tree().change_scene_to_file("res://story1.tscn")
 		# change to level 1 and so on
 
 func _on_quit_pressed() -> void:

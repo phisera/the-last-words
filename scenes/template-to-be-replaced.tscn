@@ -1,6 +1,6 @@
-[gd_scene load_steps=31 format=3 uid="uid://b0pdp2le47p01"]
+[gd_scene load_steps=33 format=3 uid="uid://yloj1sx3vmpo"]
 
-[ext_resource type="PackedScene" uid="uid://b4noeq2p58lcr" path="res://scenes/title.tscn" id="1_fv21b"]
+[ext_resource type="Texture2D" uid="uid://bjqdlerxfrhtd" path="res://assets/backgrounds/bg_wheel_desk.png" id="2_qkpxi"]
 [ext_resource type="Script" uid="uid://ck0da0q24gkmj" path="res://ring_mechanic_code.gd" id="2_tel4y"]
 [ext_resource type="PackedScene" uid="uid://bwb6448mgseei" path="res://scenes/ring.tscn" id="3_qkpxi"]
 [ext_resource type="Texture2D" uid="uid://cy2ni18wmey07" path="res://assets/rings/ring_1.png" id="4_5q0nq"]
@@ -26,105 +26,126 @@
 [ext_resource type="Texture2D" uid="uid://bialkwmyhp5sf" path="res://assets/symbols/sym_16.png" id="24_o7ddy"]
 [ext_resource type="Texture2D" uid="uid://b4qeynsdk2b7h" path="res://assets/symbols/sym_17.png" id="25_0loja"]
 [ext_resource type="Texture2D" uid="uid://cd20r2qpt8ckg" path="res://assets/symbols/sym_18.png" id="26_ids8r"]
-[ext_resource type="Texture2D" uid="uid://cemmush5n7ro5" path="res://assets/props/pointer.png" id="27_dnhof"]
+[ext_resource type="Texture2D" uid="uid://1slowd3hq2gh" path="res://assets/props/pointer.png" id="27_dnhof"]
 [ext_resource type="Script" uid="uid://b185tg3qiiyg3" path="res://stargaze.gd" id="28_1v6qk"]
 [ext_resource type="Texture2D" uid="uid://dte3ysi4bs2w2" path="res://assets/props/star_lit.png" id="29_augu2"]
 [ext_resource type="Texture2D" uid="uid://beilyh3vqtyp8" path="res://assets/props/star_dim.png" id="30_tm6hj"]
+[ext_resource type="Texture2D" uid="uid://clqvmi4v837ow" path="res://assets/props/book_closed.png" id="31_5q0nq"]
+[ext_resource type="Script" uid="uid://ds1xqiutnmn5s" path="res://assets/book_button.gd" id="32_dgi5k"]
 
-[node name="Game" type="Node2D"]
-
-[node name="Intro" parent="." instance=ExtResource("1_fv21b")]
-
-[node name="Main" type="Node2D" parent="."]
+[node name="story1" type="Node2D"]
 script = ExtResource("2_tel4y")
 
-[node name="Camera2D" type="Camera2D" parent="Main"]
-zoom = Vector2(0.6, 0.6)
+[node name="background" type="CanvasLayer" parent="."]
+layer = -1
 
-[node name="rings" type="Node2D" parent="Main"]
+[node name="background" type="TextureRect" parent="background"]
+offset_right = 1280.0
+offset_bottom = 720.0
+texture = ExtResource("2_qkpxi")
 
-[node name="ring1" parent="Main/rings" instance=ExtResource("3_qkpxi")]
-position = Vector2(-383, -9)
+[node name="puzzle" type="Node2D" parent="."]
+visibility_layer = 2
+
+[node name="rings" type="Node2D" parent="puzzle"]
+
+[node name="ring1" parent="puzzle/rings" instance=ExtResource("3_qkpxi")]
 inner_radius = 30.0
 outer_radius = 120.0
 slot_count = 2
 ring_texture = ExtResource("4_5q0nq")
 symbol_textures = Array[Texture2D]([ExtResource("5_dgi5k"), ExtResource("6_j8jky")])
 
-[node name="ring2" parent="Main/rings" instance=ExtResource("3_qkpxi")]
-position = Vector2(-383, -10)
+[node name="ring2" parent="puzzle/rings" instance=ExtResource("3_qkpxi")]
 inner_radius = 120.0
 outer_radius = 230.0
 slot_count = 8
 ring_texture = ExtResource("7_kmb1v")
 symbol_textures = Array[Texture2D]([ExtResource("8_fuf3a"), ExtResource("9_pibwh"), ExtResource("10_c6pm6"), ExtResource("11_5he1u"), ExtResource("12_5poiv"), ExtResource("13_2cjbq"), ExtResource("14_chjal"), ExtResource("15_cjqg0")])
 
-[node name="ring3" parent="Main/rings" instance=ExtResource("3_qkpxi")]
-position = Vector2(-383, -10)
+[node name="ring3" parent="puzzle/rings" instance=ExtResource("3_qkpxi")]
 inner_radius = 230.0
 outer_radius = 350.0
 slot_count = 12
 ring_texture = ExtResource("16_vchkt")
 symbol_textures = Array[Texture2D]([ExtResource("8_fuf3a"), ExtResource("9_pibwh"), ExtResource("10_c6pm6"), ExtResource("11_5he1u"), ExtResource("12_5poiv"), ExtResource("13_2cjbq"), ExtResource("14_chjal"), ExtResource("15_cjqg0"), ExtResource("17_txyw0"), ExtResource("18_vc5cj"), ExtResource("19_nvyfr"), ExtResource("20_ty1g6")])
 
-[node name="ring4" parent="Main/rings" instance=ExtResource("3_qkpxi")]
-position = Vector2(-381, -7)
+[node name="ring4" parent="puzzle/rings" instance=ExtResource("3_qkpxi")]
 symbol_textures = Array[Texture2D]([ExtResource("8_fuf3a"), ExtResource("9_pibwh"), ExtResource("10_c6pm6"), ExtResource("11_5he1u"), ExtResource("12_5poiv"), ExtResource("13_2cjbq"), ExtResource("14_chjal"), ExtResource("15_cjqg0"), ExtResource("17_txyw0"), ExtResource("18_vc5cj"), ExtResource("19_nvyfr"), ExtResource("20_ty1g6"), ExtResource("21_j2jfr"), ExtResource("22_bjg73"), ExtResource("23_bu4jf"), ExtResource("24_o7ddy"), ExtResource("25_0loja"), ExtResource("26_ids8r")])
 
-[node name="pointer" type="Sprite2D" parent="Main"]
-position = Vector2(-385, -495)
+[node name="pointer" type="Sprite2D" parent="puzzle"]
+position = Vector2(0, -500)
+scale = Vector2(0.5, 0.5)
 texture = ExtResource("27_dnhof")
+offset = Vector2(0, -50)
 
-[node name="stargaze button" type="Button" parent="Main"]
-offset_left = 30.0
-offset_top = 414.0
-offset_right = 372.0
-offset_bottom = 510.0
-text = "stargaze"
-
-[node name="stargaze" type="CanvasLayer" parent="Main"]
+[node name="stargaze" type="CanvasLayer" parent="."]
+layer = 2
+visible = false
 script = ExtResource("28_1v6qk")
 lit_texture = ExtResource("29_augu2")
 dim_texture = ExtResource("30_tm6hj")
 
-[node name="backdrop" type="ColorRect" parent="Main/stargaze"]
+[node name="backdrop" type="ColorRect" parent="stargaze"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.0675289, 0.0869865, 0.223698, 1)
-metadata/_edit_lock_ = true
 
-[node name="stars" type="Node2D" parent="Main/stargaze"]
+[node name="stars" type="Node2D" parent="stargaze"]
 position = Vector2(2, 0)
 
-[node name="star1" type="Sprite2D" parent="Main/stargaze/stars"]
+[node name="star1" type="Sprite2D" parent="stargaze/stars"]
 position = Vector2(179, 158)
 scale = Vector2(0.35, 0.35)
 texture = ExtResource("30_tm6hj")
 
-[node name="star2" type="Sprite2D" parent="Main/stargaze/stars"]
+[node name="star2" type="Sprite2D" parent="stargaze/stars"]
 position = Vector2(468, 448)
 scale = Vector2(0.35, 0.35)
 texture = ExtResource("30_tm6hj")
 
-[node name="star3" type="Sprite2D" parent="Main/stargaze/stars"]
-position = Vector2(704, 125)
+[node name="star3" type="Sprite2D" parent="stargaze/stars"]
+position = Vector2(500, 500)
 scale = Vector2(0.35, 0.35)
 texture = ExtResource("30_tm6hj")
 
-[node name="star4" type="Sprite2D" parent="Main/stargaze/stars"]
-position = Vector2(891, 372)
+[node name="star4" type="Sprite2D" parent="stargaze/stars"]
+position = Vector2(550, 550)
 scale = Vector2(0.35, 0.35)
 texture = ExtResource("30_tm6hj")
 
-[node name="return button" type="Button" parent="Main/stargaze"]
+[node name="return button" type="Button" parent="stargaze"]
 offset_left = 722.0
 offset_top = 528.0
 offset_right = 1118.0
 offset_bottom = 611.0
 text = "stop stargazing"
 
-[connection signal="pressed" from="Main/stargaze button" to="Main" method="_on_stargaze_button_pressed"]
-[connection signal="pressed" from="Main/stargaze/return button" to="Main/stargaze" method="_on_return_button_pressed"]
+[node name="ui" type="CanvasLayer" parent="."]
+
+[node name="book button" type="TextureButton" parent="ui"]
+offset_left = 852.0
+offset_top = 304.0
+offset_right = 1151.0
+offset_bottom = 681.0
+texture_normal = ExtResource("31_5q0nq")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("32_dgi5k")
+
+[node name="stargaze button" type="Button" parent="ui"]
+offset_left = 46.0
+offset_top = 609.0
+offset_right = 139.0
+offset_bottom = 706.0
+text = "stargaze"
+
+[node name="puzzlecamera" type="Camera2D" parent="."]
+position = Vector2(500, 0)
+zoom = Vector2(0.6, 0.6)
+
+[connection signal="pressed" from="stargaze/return button" to="stargaze" method="_on_return_button_pressed"]
+[connection signal="pressed" from="ui/stargaze button" to="." method="_on_stargaze_button_pressed"]
