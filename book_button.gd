@@ -43,5 +43,5 @@ func _on_hover(entering: bool) -> void:
 
 
 func _on_pressed() -> void:
-	# TODO: open the arcana guide overlay
+	# todo: open the arcana guide overlay
 	pass

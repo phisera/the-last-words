@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cck35aai3amis"
-path="res://.godot/imported/figure_placeholder.png-b6bdbe81c299139ae389cf9234199b27.ctex"
+uid="uid://br5fj1kgxj2md"
+path="res://.godot/imported/shadow_soft.png-c7b3c342f44cb203ce434396ef85480c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/figure_placeholder.png"
-dest_files=["res://.godot/imported/figure_placeholder.png-b6bdbe81c299139ae389cf9234199b27.ctex"]
+source_file="res://assets/shadow_soft.png"
+dest_files=["res://.godot/imported/shadow_soft.png-c7b3c342f44cb203ce434396ef85480c.ctex"]
 
 [params]
 

@@ -1,7 +1,11 @@
-[gd_scene load_steps=3 format=3 uid="uid://b4noeq2p58lcr"]
+[gd_scene load_steps=7 format=3 uid="uid://b4noeq2p58lcr"]
 
 [ext_resource type="Script" uid="uid://c6q2bjn2plm5n" path="res://title.gd" id="1_kpexm"]
 [ext_resource type="Texture2D" uid="uid://b22235v8kbecb" path="res://assets/backgrounds/bg_title.png" id="2_wosw1"]
+[ext_resource type="Texture2D" uid="uid://dpnmwdny72fsn" path="res://assets/envelopes/start_normal.png" id="3_pyl7j"]
+[ext_resource type="Texture2D" uid="uid://dpqf5xdlwx720" path="res://assets/envelopes/start_hover.png" id="4_b3w7a"]
+[ext_resource type="Texture2D" uid="uid://c8uiqc6hkjx4" path="res://assets/envelopes/continue_normal.png" id="5_4rr2b"]
+[ext_resource type="Texture2D" uid="uid://b2te88v22xbsu" path="res://assets/envelopes/continue_hover.png" id="6_yql1r"]
 
 [node name="Title" type="Control"]
 layout_mode = 3
@@ -24,44 +28,51 @@ texture = ExtResource("2_wosw1")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="start" type="Button" parent="."]
+[node name="start" type="TextureButton" parent="."]
 layout_mode = 0
-offset_left = 754.0
-offset_top = 57.0
-offset_right = 1119.0
-offset_bottom = 228.0
+offset_left = 88.0
+offset_top = 359.0
+offset_right = 438.0
+offset_bottom = 659.0
 action_mode = 0
-text = "Start"
+texture_normal = ExtResource("3_pyl7j")
+texture_hover = ExtResource("4_b3w7a")
+ignore_texture_size = true
+stretch_mode = 5
 
-[node name="continue" type="Button" parent="."]
+[node name="continue" type="TextureButton" parent="."]
 layout_mode = 0
-offset_left = 757.0
-offset_top = 256.0
-offset_right = 1122.0
-offset_bottom = 427.0
+offset_left = 480.0
+offset_top = 380.0
+offset_right = 780.0
+offset_bottom = 680.0
 action_mode = 0
-text = "Continue"
+texture_normal = ExtResource("5_4rr2b")
+texture_hover = ExtResource("6_yql1r")
+ignore_texture_size = true
+stretch_mode = 5
 
 [node name="quit" type="Button" parent="."]
 layout_mode = 0
-offset_left = 757.0
-offset_top = 461.0
-offset_right = 1127.0
-offset_bottom = 563.0
+offset_left = 852.0
+offset_top = 481.0
+offset_right = 1222.0
+offset_bottom = 554.0
 text = "Quit"
 
 [node name="credit" type="Button" parent="."]
 layout_mode = 0
-offset_left = 759.0
-offset_top = 594.0
-offset_right = 1129.0
-offset_bottom = 696.0
+offset_left = 851.0
+offset_top = 584.0
+offset_right = 1221.0
+offset_bottom = 657.0
 text = "Credits"
 
 [node name="startcamera" type="Camera2D" parent="."]
 position = Vector2(643, 366)
 scale = Vector2(-233.124, -5.29037)
 
+[connection signal="mouse_entered" from="start" to="." method="_on_start_mouse_entered"]
 [connection signal="pressed" from="start" to="." method="_on_start_pressed"]
 [connection signal="pressed" from="continue" to="." method="_on_continue_pressed"]
 [connection signal="pressed" from="quit" to="." method="_on_quit_pressed"]

@@ -21,6 +21,13 @@ class_name Balloon extends CanvasLayer
 ## The action to use to skip typing the dialogue
 @export var skip_action: StringName = &"ui_cancel"
 
+
+enum Layout { INTRO, WHEEL }
+
+## Set this from scene before calling start():
+##   balloon.layout = Balloon.Layout.WHEEL
+@export var layout: Layout = Layout.INTRO
+
 const STAR_TEX_PATH := "res://assets/box_cream.png"
 const MC_TEX_PATH := "res://assets/box_cyan.png"
 
@@ -31,7 +38,6 @@ const CONTENT_PADDING := 30.0
 ## Extra padding at the top, to sit under the character name.
 const CONTENT_PADDING_TOP := 20.0
 
-# Fallback colours, straight from the palette.
 const NAVY := Color("1a2278")
 const CYAN := Color("c9f3f9")
 const CREAM := Color("faf0dc")
@@ -39,20 +45,26 @@ const CREAM := Color("faf0dc")
 ## Turn off once the bubble is behaving.
 @export var debug_bubble: bool = false
 
-## Anyone not in this list is treated as the cartomancer.
 const STAR_NAMES: Array[String] = ["Star", "Mother", "???"]
+const PLAYER_NAMES: Array[String] = ["Player", "Cartomancer", "You", "MC"]
+## Capitalise whatever they typed. Turn off if it mangles anything.
+const TIDY_PLAYER_NAME := true
 
-## Star's bubble: wider, top-left corner anchored, grows downward.
-const STAR_WIDTH := 420.0
-const POS_STAR := Vector2(600.0, 80.0)
+# Intro pos.
+const INTRO_STAR_WIDTH := 420.0
+const INTRO_STAR_POS := Vector2(600.0, 80.0)
+const INTRO_MC_WIDTH := 380.0
+const INTRO_MC_LEFT := 70.0
+const INTRO_MC_BOTTOM := 395.0
+const INTRO_MC_PIVOT_X := 140.0
 
-## Cartomancer's bubble: anchored by its BOTTOM edge so it always sits just
-## above her head however tall the text is.
-const MC_WIDTH := 380.0
-const MC_LEFT := 70.0
-const MC_BOTTOM := 395.0
-## Roughly where her head is, in bubble-local x — the pop grows out from here.
-const MC_PIVOT_X := 140.0
+# tutorial pos.
+const WHEEL_STAR_WIDTH := 420.0
+const WHEEL_STAR_POS := Vector2(600.0, 95.0)
+const WHEEL_MC_WIDTH := 380.0
+const WHEEL_MC_LEFT := 430.0
+const WHEEL_MC_BOTTOM := 548.0
+const WHEEL_MC_PIVOT_X := 130.0
 
 ## Never let a long line push a bubble off the top of the screen.
 const TOP_LIMIT := 20.0
@@ -68,6 +80,8 @@ const POP_TIME := 0.22
 var star_style: StyleBox
 var mc_style: StyleBox
 var _bubble_tween: Tween
+# ──────────────────────────────────────────────────────────────
+
 
 ## A sound player for voice lines (if they exist).
 @onready var audio_stream_player: AudioStreamPlayer = %AudioStreamPlayer
@@ -191,7 +205,8 @@ func apply_dialogue_line() -> void:
 	balloon.grab_focus()
 
 	character_label.visible = not dialogue_line.character.is_empty()
-	character_label.text = tr(dialogue_line.character, "dialogue")
+	# ── CUSTOM: show the player's typed name instead of "Player" ──
+	character_label.text = display_name(dialogue_line.character)
 
 	dialogue_label.hide()
 	dialogue_label.dialogue_line = dialogue_line
@@ -240,11 +255,24 @@ func next(next_id: String) -> void:
 
 # ─────────────────────────── CUSTOM ───────────────────────────
 
+## What to print above the bubble. Swaps any of PLAYER_NAMES for the name the
+## player typed in the intro. The raw name is still used for bubble styling, so
+## this can't accidentally change which box colour a line gets.
+func display_name(who: String) -> String:
+	if who in PLAYER_NAMES:
+		var game := get_node_or_null("/root/Game")
+		if game != null and game.player_name != "":
+			var n: String = game.player_name
+			return n.capitalize() if TIDY_PLAYER_NAME else n
+	return tr(who, "dialogue")
+
+
 func _build_bubble_styles() -> void:
 	star_style = _style_from(STAR_TEX_PATH, CREAM)
 	mc_style = _style_from(MC_TEX_PATH, CYAN)
 
 	if debug_bubble:
+		print("[bubble] layout = ", layout)
 		print("[bubble] star_style = ", star_style)
 		print("[bubble] mc_style   = ", mc_style)
 
@@ -300,9 +328,10 @@ func apply_bubble(who: String) -> void:
 
 	var is_star: bool = who in STAR_NAMES
 	var style: StyleBox = star_style if is_star else mc_style
+	var on_wheel: bool = layout == Layout.WHEEL
 
 	if debug_bubble:
-		print("[bubble] who='", who, "'  is_star=", is_star, "  style=", style)
+		print("[bubble] who='", who, "'  is_star=", is_star, "  layout=", layout)
 
 	if style != null:
 		bubble_panel.add_theme_stylebox_override("panel", style)
@@ -316,7 +345,11 @@ func apply_bubble(who: String) -> void:
 
 	# Fix the width, wait a frame for the text to rewrap at that width,
 	# then take the height the wrapped text needs.
-	bubble.size.x = STAR_WIDTH if is_star else MC_WIDTH
+	if is_star:
+		bubble.size.x = WHEEL_STAR_WIDTH if on_wheel else INTRO_STAR_WIDTH
+	else:
+		bubble.size.x = WHEEL_MC_WIDTH if on_wheel else INTRO_MC_WIDTH
+
 	await get_tree().process_frame
 
 	if not is_inside_tree():
@@ -325,17 +358,21 @@ func apply_bubble(who: String) -> void:
 	bubble.size.y = bubble.get_combined_minimum_size().y
 
 	if is_star:
-		# Top-left anchored, up and to the right, clear of the star sprite.
-		bubble.position = POS_STAR
+		# Top-left anchored, clear of the star sprite.
+		bubble.position = WHEEL_STAR_POS if on_wheel else INTRO_STAR_POS
 		# Pop out from the corner nearest the star.
 		bubble.pivot_offset = Vector2(bubble.size.x, 0.0)
 	else:
 		# Bottom anchored, so it always sits just above her head no matter how
 		# many lines the text wraps to.
-		var y: float = max(TOP_LIMIT, MC_BOTTOM - bubble.size.y)
-		bubble.position = Vector2(MC_LEFT, y)
+		var mc_left: float = WHEEL_MC_LEFT if on_wheel else INTRO_MC_LEFT
+		var mc_bottom: float = WHEEL_MC_BOTTOM if on_wheel else INTRO_MC_BOTTOM
+		var pivot_x: float = WHEEL_MC_PIVOT_X if on_wheel else INTRO_MC_PIVOT_X
+
+		var y: float = max(TOP_LIMIT, mc_bottom - bubble.size.y)
+		bubble.position = Vector2(mc_left, y)
 		# Pop out from just above her head rather than the middle.
-		bubble.pivot_offset = Vector2(MC_PIVOT_X, bubble.size.y)
+		bubble.pivot_offset = Vector2(pivot_x, bubble.size.y)
 
 	_bubble_tween = create_tween()
 	_bubble_tween.tween_property(bubble, "scale", Vector2.ONE, POP_TIME) \

@@ -31,7 +31,7 @@
 [ext_resource type="Texture2D" uid="uid://dte3ysi4bs2w2" path="res://assets/props/star_lit.png" id="29_augu2"]
 [ext_resource type="Texture2D" uid="uid://beilyh3vqtyp8" path="res://assets/props/star_dim.png" id="30_tm6hj"]
 [ext_resource type="Texture2D" uid="uid://clqvmi4v837ow" path="res://assets/props/book_closed.png" id="31_5q0nq"]
-[ext_resource type="Script" uid="uid://ds1xqiutnmn5s" path="res://assets/book_button.gd" id="32_dgi5k"]
+[ext_resource type="Script" uid="uid://ds1xqiutnmn5s" path="res://book_button.gd" id="32_dgi5k"]
 
 [node name="story1" type="Node2D"]
 script = ExtResource("2_tel4y")

@@ -1,0 +1,21 @@
+[gd_scene load_steps=9 format=3 uid="uid://dvrv7o8usqd41"]
+
+[ext_resource type="Script" uid="uid://d3g3c1r8vx3oc" path="res://potion_game.gd" id="1_2twc1"]
+[ext_resource type="Texture2D" uid="uid://cbdy65rtjynps" path="res://assets/sprites/bottle.png" id="2_170pd"]
+[ext_resource type="FontFile" uid="uid://b2qbmpcexhqfi" path="res://assets/fonts/Sniglet-Regular.ttf" id="2_jsjf8"]
+[ext_resource type="Texture2D" uid="uid://71qplm3iusq3" path="res://assets/sprites/mote_sleep.png" id="3_y36r1"]
+[ext_resource type="Texture2D" uid="uid://io8twtyd3is8" path="res://assets/sprites/skill_hand.png" id="4_jsjf8"]
+[ext_resource type="Texture2D" uid="uid://b6xxmmx7n1mff" path="res://assets/sprites/mote_sun.png" id="4_y36r1"]
+[ext_resource type="Texture2D" uid="uid://ew27ihov740d" path="res://assets/sprites/skill_moon.png" id="5_v7kjs"]
+[ext_resource type="Texture2D" uid="uid://c2je0bq8s6yqj" path="res://assets/sprites/skill_mouth.png" id="6_0v2f6"]
+
+[node name="potion_game" type="Node2D"]
+script = ExtResource("1_2twc1")
+base_follow = 5.0
+ui_font = ExtResource("2_jsjf8")
+bottle_texture = ExtResource("2_170pd")
+mote_texture = ExtResource("3_y36r1")
+sun_texture = ExtResource("4_y36r1")
+skill_hand_icon = ExtResource("4_jsjf8")
+skill_moon_icon = ExtResource("5_v7kjs")
+skill_mouth_icon = ExtResource("6_0v2f6")

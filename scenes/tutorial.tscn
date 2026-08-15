@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3 uid="uid://c0qiagni2jnxj"]
+[gd_scene load_steps=22 format=3 uid="uid://c0qiagni2jnxj"]
 
 [ext_resource type="Script" uid="uid://ck0da0q24gkmj" path="res://ring_mechanic_code.gd" id="1_nghrg"]
 [ext_resource type="PackedScene" uid="uid://bwb6448mgseei" path="res://scenes/ring.tscn" id="2_qs7l5"]
@@ -15,7 +15,8 @@
 [ext_resource type="Texture2D" uid="uid://6hocrbyiudmw" path="res://assets/symbols/sym_07.png" id="13_7xxcv"]
 [ext_resource type="Texture2D" uid="uid://bjqdlerxfrhtd" path="res://assets/backgrounds/bg_wheel_desk.png" id="18_g52lx"]
 [ext_resource type="Texture2D" uid="uid://clqvmi4v837ow" path="res://assets/props/book_closed.png" id="19_dudfa"]
-[ext_resource type="Script" uid="uid://ds1xqiutnmn5s" path="res://assets/book_button.gd" id="20_5gpbq"]
+[ext_resource type="Script" uid="uid://ds1xqiutnmn5s" path="res://book_button.gd" id="20_5gpbq"]
+[ext_resource type="Texture2D" uid="uid://cyxv22egn4y5a" path="res://assets/stargazing button.png" id="20_dwom6"]
 [ext_resource type="Script" uid="uid://b185tg3qiiyg3" path="res://stargaze.gd" id="26_nrq6j"]
 [ext_resource type="Texture2D" uid="uid://dte3ysi4bs2w2" path="res://assets/props/star_lit.png" id="27_45gh2"]
 [ext_resource type="Texture2D" uid="uid://beilyh3vqtyp8" path="res://assets/props/star_dim.png" id="28_go70q"]
@@ -102,12 +103,15 @@ ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("20_5gpbq")
 
-[node name="stargaze button" type="Button" parent="ui"]
-offset_left = 46.0
-offset_top = 609.0
-offset_right = 139.0
-offset_bottom = 706.0
-text = "stargaze"
+[node name="stargaze button" type="TextureButton" parent="ui"]
+offset_left = -175.0
+offset_top = 326.0
+offset_right = 474.0
+offset_bottom = 791.0
+texture_normal = ExtResource("20_dwom6")
+ignore_texture_size = true
+stretch_mode = 5
+flip_h = true
 
 [node name="puzzlecamera" type="Camera2D" parent="."]
 position = Vector2(500, 0)

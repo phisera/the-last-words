@@ -163,3 +163,26 @@ func _input_style(focused: bool) -> StyleBoxFlat:
 	sb.set_corner_radius_all(18)
 	sb.set_content_margin_all(10)
 	return sb
+
+const POTION_LAYER_PATHS: Array[String] = [
+	"res://potion_layer.gd",
+	"res://scenes/potion_layer.gd",
+]
+
+func _start_potion() -> void:
+	var s: Script = null
+	for p in POTION_LAYER_PATHS:
+		if ResourceLoader.exists(p):
+			s = load(p)
+			break
+	if s == null:
+		push_error("potion_layer.gd not found")
+		return
+	var potion: CanvasLayer = s.new()
+	potion.done.connect(_on_potion_done)
+	add_child(potion)
+
+
+func _on_potion_done(_score: int, stars: int, _misses: int) -> void:
+	print("brewed, ", stars, " stars")
+	get_tree().change_scene_to_file(next_scene)
