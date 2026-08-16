@@ -1,0 +1,92 @@
+[gd_scene load_steps=6 format=3 uid="uid://dafc7hvdgs13"]
+
+[ext_resource type="Script" uid="uid://c7xlld3h27vmp" path="res://arcana_guide.gd" id="1_guide"]
+[ext_resource type="PackedScene" path="res://scenes/arcana_entry.tscn" id="2_entry"]
+[ext_resource type="FontFile" uid="uid://b2qbmpcexhqfi" path="res://assets/fonts/Sniglet-Regular.ttf" id="3_regular"]
+[ext_resource type="FontFile" uid="uid://dvg4upeinkmna" path="res://assets/fonts/Sniglet-ExtraBold.ttf" id="4_bold"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_page"]
+content_margin_left = 26.0
+content_margin_top = 26.0
+content_margin_right = 26.0
+content_margin_bottom = 26.0
+bg_color = Color(0.952941, 0.909804, 0.803922, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.00392157, 0.0117647, 0.34902, 1)
+corner_radius_top_left = 30
+corner_radius_top_right = 30
+corner_radius_bottom_right = 30
+corner_radius_bottom_left = 30
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 20
+
+[node name="ArcanaGuide" type="CanvasLayer"]
+layer = 9
+script = ExtResource("1_guide")
+entry_scene = ExtResource("2_entry")
+ui_font = ExtResource("3_regular")
+ui_font_bold = ExtResource("4_bold")
+
+[node name="dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0313726, 0.0392157, 0.121569, 0.74)
+
+[node name="centre" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="page" type="PanelContainer" parent="centre"]
+custom_minimum_size = Vector2(604, 690)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_page")
+
+[node name="column" type="VBoxContainer" parent="centre/page"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="title" type="Label" parent="centre/page/column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.00392157, 0.0117647, 0.34902, 1)
+theme_override_fonts/font = ExtResource("4_bold")
+theme_override_font_sizes/font_size = 32
+text = "Tarot Wheel Readings"
+horizontal_alignment = 1
+
+[node name="subtitle" type="Label" parent="centre/page/column"]
+custom_minimum_size = Vector2(1, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.00392157, 0.0117647, 0.34902, 0.62)
+theme_override_fonts/font = ExtResource("3_regular")
+theme_override_font_sizes/font_size = 15
+text = "Not all of them appear on the wheel"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="scroll" type="ScrollContainer" parent="centre/page/column"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="list" type="VBoxContainer" parent="centre/page/column/scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 22
+
+[node name="close" type="Button" parent="centre/page/column"]
+custom_minimum_size = Vector2(240, 54)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("3_regular")
+theme_override_font_sizes/font_size = 21
+text = "close the book"

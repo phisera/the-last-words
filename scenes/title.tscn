@@ -63,9 +63,9 @@ text = "Quit"
 
 [node name="credit" type="Button" parent="."]
 layout_mode = 0
-offset_left = 851.0
+offset_left = 852.0
 offset_top = 584.0
-offset_right = 1221.0
+offset_right = 1222.0
 offset_bottom = 657.0
 text = "Credits"
 

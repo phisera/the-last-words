@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bjqdlerxfrhtd"
-path="res://.godot/imported/bg_wheel_desk.png-91d15664ffb4c2960c554d852442c1b8.ctex"
+uid="uid://b2mwubn00xupx"
+path="res://.godot/imported/strength_rev.png-21afc3a3a1b57575a0a7a014f4e4e36f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/bg_wheel_desk.png"
-dest_files=["res://.godot/imported/bg_wheel_desk.png-91d15664ffb4c2960c554d852442c1b8.ctex"]
+source_file="res://arcana_cards/strength_rev.png"
+dest_files=["res://.godot/imported/strength_rev.png-21afc3a3a1b57575a0a7a014f4e4e36f.ctex"]
 
 [params]
 

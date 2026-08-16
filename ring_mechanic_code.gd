@@ -10,9 +10,9 @@ const POTION_LAYER_PATHS: Array[String] = [
 ]
 
 @export var dialogue_resource: DialogueResource
-@export var answer: Array[int] = [0, 2, 6, 10]
+@export var answer: Array[int] = [0, 5, 1, 13]
 ## How many stargazes before the magic runs out. A clean brew adds one.
-@export var max_attempts: int = 3
+@export var max_attempts: int = 5
 ## Drag the stargaze button in here — saves guessing at node paths.
 @export var stargaze_button_path: NodePath
 ## Optional. Shown behind the minigame so it matches the rest of the game.
@@ -23,6 +23,11 @@ const POTION_LAYER_PATHS: Array[String] = [
 @export_file("*.tscn") var dream_scene: String = "res://scenes/story1scene.tscn"
 ## What the return-to-the-dream button says.
 @export var dream_button_text: String = "back to the dream"
+## Shown once the reading is right. She picks who the letter goes to there,
+## and that scene is what loads the ending afterwards.
+@export_file("*.tscn") var win_scene: String = "res://scenes/recipient.tscn"
+## How long the constellation stays up before the ending arrives.
+@export_range(0.5, 6.0, 0.1) var win_delay: float = 2.6
 ## Prints every phase change. Handy while the flow is still moving around.
 @export var debug_flow: bool = true
 
@@ -58,6 +63,11 @@ var _stargaze_button: BaseButton
 var _potion_button: Button
 var _dream_button: Button
 var _potion: CanvasLayer
+
+var _attempt_row: HBoxContainer
+var _attempt_note: Label
+var _star_lit: ImageTexture
+var _star_spent: ImageTexture
 
 
 func _ready() -> void:
@@ -111,12 +121,16 @@ func _collect_brew(game_state: Node) -> void:
 	# cleared so it only ever pays out once
 	game_state.potion_done = false
 
+	_refresh_attempts()
+
 	_log("brew collected — %d stars, %d extra attempts, %d total"
 		% [stars, earned, attempts_left])
 
 
 ## No walkthrough, no potion button, wheel live.
 func _open_wheel() -> void:
+	_restore_wheel()
+
 	phase = Phase.READY
 	_potion_button.visible = false
 	_set_wheel_enabled(true)
@@ -129,6 +143,68 @@ func _open_wheel() -> void:
 	var game_state := get_node_or_null("/root/Game")
 	if game_state != null:
 		game_state.wheel_ready = true
+
+
+# ─────────────────────────── the ending ───────────────────────────
+
+## Lets the constellation finish before the ending arrives — the moment of
+## seeing all four stars lit is the reward, and cutting away from it instantly
+## throws that away.
+func _win(stars: int) -> void:
+	var game_state := get_node_or_null("/root/Game")
+	if game_state != null:
+		game_state.won_stars = stars
+
+	if not ResourceLoader.exists(win_scene):
+		push_error("[story1] win_scene not found: " + win_scene)
+		return
+
+	var t := create_tween()
+	t.tween_interval(win_delay)
+	t.tween_callback(_go_to_win)
+
+
+func _go_to_win() -> void:
+	get_tree().change_scene_to_file(win_scene)
+
+
+# ─────────────────────────── keeping the wheel ───────────────────────────
+
+## Leaving this scene destroys the rings, so where they were left has to go
+## somewhere that outlives it.
+func _save_wheel() -> void:
+	var game_state := get_node_or_null("/root/Game")
+	if game_state == null:
+		return
+
+	var slots: Array[int] = []
+	for ring in rings:
+		slots.append(ring.current_symbol)
+
+	game_state.wheel_slots = slots
+	_log("wheel saved as %s" % str(slots))
+
+
+## Puts them back exactly as they were. Silently does nothing the first time
+## through, when there's nothing saved yet.
+func _restore_wheel() -> void:
+	var game_state := get_node_or_null("/root/Game")
+	if game_state == null:
+		return
+
+	var slots: Array = game_state.wheel_slots
+	if slots.is_empty():
+		return
+
+	if slots.size() != rings.size():
+		push_warning("[story1] saved %d ring positions but the scene has %d — "
+			% [slots.size(), rings.size()] + "leaving the wheel at zero.")
+		return
+
+	for i in rings.size():
+		rings[i].set_slot(int(slots[i]))
+
+	_log("wheel restored to %s" % str(slots))
 
 
 func _log(msg: String) -> void:
@@ -182,6 +258,88 @@ func _build_potion_button() -> void:
 	_dream_button.modulate.a = 0.7           # quieter than the real actions
 	ui.add_child(_dream_button)
 
+	_build_attempt_meter(ui)
+
+
+# ─────────────────────────── stargazes left ───────────────────────────
+
+## A star per stargaze, sitting above the stargaze button.
+##
+## Running out doesn't stop anything — the button stays live and the reading
+## can still be solved. All it costs is the rating.
+func _build_attempt_meter(ui: CanvasLayer) -> void:
+	_star_lit = _star_texture(15, GOLD)
+	_star_spent = _star_texture(15, Color(0.42, 0.44, 0.60))
+
+	var holder := VBoxContainer.new()
+	holder.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	holder.offset_left = -290.0
+	holder.offset_top = -318.0
+	holder.offset_right = -20.0
+	holder.offset_bottom = -270.0
+	holder.alignment = BoxContainer.ALIGNMENT_CENTER
+	holder.add_theme_constant_override("separation", 2)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(holder)
+
+	_attempt_row = HBoxContainer.new()
+	_attempt_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_attempt_row.add_theme_constant_override("separation", 6)
+	_attempt_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(_attempt_row)
+
+	_attempt_note = Label.new()
+	_attempt_note.text = ""
+	_attempt_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_attempt_note.add_theme_color_override("font_color", Color(CREAM, 0.7))
+	_attempt_note.add_theme_font_size_override("font_size", 15)
+	_attempt_note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(_attempt_note)
+
+	_refresh_attempts()
+
+
+## Rebuilt rather than tweaked, because a clean brew can raise the total after
+## the row already exists.
+func _refresh_attempts() -> void:
+	if _attempt_row == null:
+		return
+
+	for pip in _attempt_row.get_children():
+		pip.queue_free()
+
+	var total: int = maxi(max_attempts, attempts_left)
+	for i in total:
+		var pip := TextureRect.new()
+		pip.texture = _star_lit if i < attempts_left else _star_spent
+		pip.custom_minimum_size = Vector2(30, 30)
+		pip.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_attempt_row.add_child(pip)
+
+	_attempt_note.text = "" if attempts_left > 0 else "no stars for this reading"
+
+
+## What the reading is worth if solved right now. Three on the first look,
+## dropping by one each time, and nothing once the stars are gone — but never
+## a locked door.
+func reading_stars() -> int:
+	return clampi(attempts_left + 1, 0, 3)
+
+
+func _star_texture(radius: int, colour: Color) -> ImageTexture:
+	var d: int = radius * 2
+	var img := Image.create(d, d, false, Image.FORMAT_RGBA8)
+	var c := Vector2(float(radius), float(radius))
+	for y in d:
+		for x in d:
+			var v: Vector2 = Vector2(float(x) + 0.5, float(y) + 0.5) - c
+			var spike: float = absf(cos(2.0 * v.angle()))
+			var edge: float = float(radius) * (0.16 + 0.84 * pow(spike, 3.0))
+			var a: float = clampf((edge - v.length()) / 1.6, 0.0, 1.0)
+			img.set_pixel(x, y, Color(colour.r, colour.g, colour.b, a))
+	return ImageTexture.create_from_image(img)
+
 
 ## Only offered once she's woken up — before that there's no dream to go back to.
 func _show_dream_button() -> void:
@@ -198,6 +356,7 @@ func _on_dream_pressed() -> void:
 		return
 
 	Sfx.play("ui_click")
+	_save_wheel()
 	_log("going back into the dream")
 	get_tree().change_scene_to_file(dream_scene)
 
@@ -335,6 +494,7 @@ func _on_potion_done(score: int, stars: int, misses: int) -> void:
 		push_error("[wheel] dream_scene not found: " + dream_scene)
 		return
 
+	_save_wheel()
 	_log("sleeping — loading %s" % dream_scene)
 	get_tree().change_scene_to_file(dream_scene)
 
@@ -412,7 +572,9 @@ func _on_stargaze_button_pressed() -> void:
 	if phase != Phase.READY:
 		return
 
+	var earned: int = reading_stars()
 	attempts_left -= 1
+	_refresh_attempts()
 
 	var correct: int = check_guess()
 	$stargaze.visible = true
@@ -423,9 +585,12 @@ func _on_stargaze_button_pressed() -> void:
 		_set_wheel_enabled(false)
 		if _stargaze_button != null:
 			_stargaze_button.disabled = true
-		# TODO: recipient choice, then the letter
 
-	elif attempts_left <= 0:
-		if _stargaze_button != null:
-			_stargaze_button.disabled = true
-		# TODO: out-of-attempts beat
+		_log("solved — worth %d stars" % earned)
+		_win(earned)
+		return
+
+	# Out of stargazes is not out of the game. The button stays live and the
+	# reading can still be got right; all that's gone is the rating.
+	if attempts_left <= 0:
+		_log("stars spent — stargazing still open, reading now unrated")

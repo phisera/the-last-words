@@ -1,0 +1,53 @@
+[gd_scene load_steps=3 format=3 uid="uid://4edaedks32ax"]
+
+[ext_resource type="FontFile" uid="uid://b2qbmpcexhqfi" path="res://assets/fonts/Sniglet-Regular.ttf" id="1_regular"]
+[ext_resource type="FontFile" uid="uid://dvg4upeinkmna" path="res://assets/fonts/Sniglet-ExtraBold.ttf" id="2_bold"]
+
+[node name="RecipientOption" type="Button"]
+custom_minimum_size = Vector2(560, 96)
+offset_right = 560.0
+offset_bottom = 96.0
+
+[node name="row" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 10.0
+offset_right = -18.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="portrait" type="TextureRect" parent="row"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="text" type="VBoxContainer" parent="row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="who" type="Label" parent="row/text"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.101961, 0.133333, 0.470588, 1)
+theme_override_fonts/font = ExtResource("2_bold")
+theme_override_font_sizes/font_size = 22
+text = "Stacy"
+
+[node name="note" type="Label" parent="row/text"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.101961, 0.133333, 0.470588, 0.6)
+theme_override_fonts/font = ExtResource("1_regular")
+theme_override_font_sizes/font_size = 15
+text = "the friend who left a note in the flower pot"
+autowrap_mode = 3

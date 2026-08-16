@@ -65,7 +65,7 @@ const ART_SOLID := 0.62
 ## Fractions of a flawless run. Par assumes a perfect unbroken streak, which
 ## nobody actually manages, so these sit well below 1.0.
 @export_range(0.2, 0.95, 0.01) var two_star_at: float = 0.45
-@export_range(0.3, 1.00, 0.01) var three_star_at: float = 0.72
+@export_range(0.3, 1.00, 0.01) var three_star_at: float = 0.68
 ## Misses forgiven before the streak starts taking damage.
 @export_range(0, 5, 1) var free_misses: int = 1
 ## Prints score against par at the end. Turn on while tuning the thresholds.
@@ -76,6 +76,10 @@ const ART_SOLID := 0.62
 ## Drag the same font the dialogue uses in here.
 @export var ui_font: Font
 @export var bottle_texture: Texture2D
+## How tall the bottle is on screen, in pixels. The art is scaled to fit, so
+## swapping in a bigger drawing doesn't change how big it plays. 0 uses the
+## file's own size.
+@export_range(0.0, 600.0, 5.0) var bottle_height: float = 360.0
 @export var mote_texture: Texture2D
 @export var sun_texture: Texture2D
 ## Moons and suns are drawn at 128px. This shrinks them on screen.
@@ -98,7 +102,6 @@ const CREAM := Color("faf0dc")
 const CYAN := Color("c9f3f9")
 const GOLD := Color("ffd778")
 const EMBER := Color("e0602f")
-const DIM_STAR := Color(0.62, 0.62, 0.70)
 
 const LIQUID_TOP := Color(0.55, 0.68, 1.0)
 const LIQUID_BOTTOM := Color(0.30, 0.42, 0.88)
@@ -119,13 +122,12 @@ const STEADY_TIME := 3.0
 const SLOW_TIME := 4.0
 const WIDE_TIME := 5.0
 
-# scoring
+# ── scoring ───────────────────────────────────────────────────────────
+# Three flat steps and nothing in between. The number on screen only ever
+# reads x2 or x4, so it's obvious what you've got and obvious what you lost.
 const POINTS_BASE := 100
-## how much each unbroken catch adds to the multiplier — a bigger step means a
-## faster climb back after a break
-const STREAK_STEP := 0.34
-const STREAK_CAP := 3.0
-const SUN_PENALTY := 250
+const STREAK_FOR_X2 := 4
+const STREAK_FOR_X4 := 8
 
 enum Mode { INTRO, SETTINGS, TUTORIAL, PLAY, ENDING }
 enum Step { MOVE, CATCH, DODGE, READY }
@@ -135,7 +137,11 @@ var _step: Step = Step.MOVE
 
 var _theme: Theme
 var _bottle: Sprite2D
+## The bottle's size ON SCREEN, not in the file. Everything that has to line up
+## with it — the neck, the liquid — measures from this.
 var _bottle_size: Vector2 = BOTTLE_SIZE
+## Texture pixels to screen pixels.
+var _bottle_scale: float = 1.0
 var _liquid: Sprite2D
 var _liquid_full: Vector2 = Vector2.ZERO
 var _fill_ratio: float = 0.0
@@ -156,11 +162,6 @@ var _settings_panel: PanelContainer
 var _skip_button: Button
 var _difficulty_buttons: Array = []
 var _tutorial_button: Button
-
-var _star_lit: ImageTexture
-var _star_dim: ImageTexture
-var _star_small_lit: ImageTexture
-var _star_small_dim: ImageTexture
 
 var _needed: int = 8
 var _caught: int = 0
@@ -192,7 +193,6 @@ var _step_timer: float = 0.0
 
 func _ready() -> void:
 	_build_theme()
-	_build_star_textures()
 	_recalculate()
 	_build()
 	_show_intro()
@@ -217,14 +217,6 @@ func _build_theme() -> void:
 		push_warning("[potion] No font set. Drag one into ui_font in the Inspector.")
 
 	_theme.default_font_size = 24
-
-
-## drawn once, reused by the legend and the results screen
-func _build_star_textures() -> void:
-	_star_lit = _star_texture(46, GOLD)
-	_star_dim = _star_texture(46, Color(0.35, 0.38, 0.55))
-	_star_small_lit = _star_texture(13, GOLD)
-	_star_small_dim = _star_texture(13, DIM_STAR)
 
 
 ## difficulty can change from the settings panel, so this is its own function
@@ -540,6 +532,7 @@ func _build_liquid() -> void:
 	_liquid.texture = ImageTexture.create_from_image(img)
 	_liquid_full = Vector2(float(img.get_width()), float(img.get_height()))
 	_liquid.region_rect = Rect2(0.0, _liquid_full.y, _liquid_full.x, 0.0)
+	_liquid.scale = Vector2.ONE * _bottle_scale
 	add_child(_liquid)
 	move_child(_liquid, 0)              # behind the bottle
 
@@ -551,8 +544,10 @@ func _sync_liquid() -> void:
 	var fill_h: float = _liquid_full.y * _fill_ratio
 	_liquid.region_rect = Rect2(0.0, _liquid_full.y - fill_h, _liquid_full.x, fill_h)
 
+	# fill_h is in texture pixels, so the offset down from the bottle's top has
+	# to be scaled the same way the sprite is
 	var top_left: Vector2 = _bottle.position - _bottle_size * 0.5
-	_liquid.position = top_left + Vector2(0.0, _liquid_full.y - fill_h)
+	_liquid.position = top_left + Vector2(0.0, (_liquid_full.y - fill_h) * _bottle_scale)
 
 
 func _update_fill() -> void:
@@ -695,13 +690,16 @@ func _pop(node: Sprite2D, grew: bool) -> void:
 func _on_caught() -> void:
 	var heavy: float = SETTINGS[difficulty]["heavy"]
 
+	var was: int = _multiplier()
 	_caught += 1
 	_streak += 1
 
-	# the catch itself, then the streak pip climbing a step behind it
 	Sfx.play_varied("moon_catch", 0.10)
-	if _streak >= 2:
-		Sfx.play_step("streak_up", mini(_streak - 2, 8), 0.09)
+
+	# the pip only sounds on the step up, so it means something when it does
+	var now: int = _multiplier()
+	if now > was:
+		Sfx.play_step("streak_up", 0 if now == 2 else 3, 0.16)
 
 	_score += _points_for_catch()
 	_refresh_hud()
@@ -714,10 +712,11 @@ func _on_caught() -> void:
 # catching a sun costs a filled slot, the streak and points — but the heaviness
 # stays, so a greedy grab makes the rest of the run worse
 func _on_sun() -> void:
+	# no points fine — dropping from x4 back to x1 is the punishment, and it's
+	# one the player can actually see happen
 	_suns_taken += 1
 	_caught = maxi(0, _caught - 1)
 	_streak = 0
-	_score = maxi(0, _score - SUN_PENALTY)
 
 	# the extra weight from a sun sits on top of the ramp and never comes off,
 	# so a greedy grab makes everything after it worse
@@ -739,7 +738,7 @@ func _on_missed() -> void:
 	_misses += 1
 
 	if _misses > free_misses:
-		_streak = _streak / 2
+		_streak = 0
 
 	Sfx.play_varied("mote_miss", 0.12, 0.5)
 	_refresh_hud()
@@ -758,27 +757,28 @@ func _punish_flash() -> void:
 
 # ─────────────────────────── scoring ───────────────────────────
 
-## A catch late in the run is worth more, because the bottle is harder to steer
-## by then. Worked out from the ramp directly rather than from the current
-## follow speed, so it matches the par below exactly.
+## x1 for the first few, then x2, then x4. That's the whole system.
+func _multiplier() -> int:
+	if _streak >= STREAK_FOR_X4:
+		return 4
+	if _streak >= STREAK_FOR_X2:
+		return 2
+	return 1
+
+
 func _points_for_catch() -> int:
-	var streak_mult: float = minf(STREAK_CAP, 1.0 + STREAK_STEP * float(_streak - 1))
-	var last: float = float(maxi(1, _needed - 1))
-	var progress: float = clampf(float(_caught - 1) / last, 0.0, 1.0)
-	var sluggish: float = 1.0 + pow(progress, weight_curve)
-	return int(float(POINTS_BASE) * streak_mult * sluggish)
+	return POINTS_BASE * _multiplier()
 
 
-## What a flawless run scores. The star thresholds are fractions of this, so
-## changing the mote count or the curve rescales them automatically.
+## What a flawless run scores — every catch, no breaks. The star thresholds are
+## fractions of this, so changing the mote count rescales them on its own.
 func _clean_run_score() -> float:
-	var total: float = 0.0
-	var last: float = float(maxi(1, _needed - 1))
+	var total: int = 0
 	for i in _needed:
-		var streak_mult: float = minf(STREAK_CAP, 1.0 + STREAK_STEP * float(i))
-		var sluggish: float = 1.0 + pow(float(i) / last, weight_curve)
-		total += float(POINTS_BASE) * streak_mult * sluggish
-	return total
+		var streak: int = i + 1
+		var m: int = 4 if streak >= STREAK_FOR_X4 else (2 if streak >= STREAK_FOR_X2 else 1)
+		total += POINTS_BASE * m
+	return float(total)
 
 
 func _stars() -> int:
@@ -797,9 +797,10 @@ func _stars() -> int:
 
 func _refresh_hud() -> void:
 	_score_label.text = str(_score)
-	if _streak >= 2:
-		var mult: float = minf(STREAK_CAP, 1.0 + STREAK_STEP * float(_streak - 1))
-		_streak_label.text = "x%.2f" % mult
+
+	var m: int = _multiplier()
+	if m > 1:
+		_streak_label.text = "x%d" % m
 		_streak_label.modulate.a = 1.0
 	else:
 		_streak_label.modulate.a = 0.0
@@ -889,30 +890,17 @@ func _show_stars(count: int) -> void:
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(col)
 
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 8)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(row)
+	# The score pops in, then what it bought. No star row — the rating is still
+	# worked out and still drives the reward, it just isn't drawn.
+	var total := _card_label(str(_score), 56, CREAM)
+	total.pivot_offset = Vector2(SCREEN.x * 0.5, 34.0)
+	total.scale = Vector2(0.8, 0.8)
+	col.add_child(total)
 
-	for i in 3:
-		var s := TextureRect.new()
-		s.texture = _star_lit if i < count else _star_dim
-		s.custom_minimum_size = Vector2(92, 92)
-		s.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		s.pivot_offset = Vector2(46, 46)
-		s.scale = Vector2.ZERO
-		s.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(s)
+	var pop := create_tween()
+	pop.tween_property(total, "scale", Vector2.ONE, 0.32) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-		var t := create_tween()
-		t.tween_interval(0.18 * float(i))
-		t.tween_property(s, "scale", Vector2.ONE, 0.3) \
-			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-
-	col.add_child(_card_label(str(_score), 40, CREAM))
-
-	# what those stars just bought
 	var earned: int = reward_for(count)
 	var reward := _card_label(_reward_phrase(earned), 28,
 		GOLD if earned > 0 else Color(CREAM, 0.55))
@@ -930,8 +918,14 @@ func _build() -> void:
 	# bottle first, because the liquid's shape is derived from its texture
 	_bottle = Sprite2D.new()
 	_bottle.texture = bottle_texture if bottle_texture != null else _bottle_placeholder()
-	if bottle_texture != null:
-		_bottle_size = bottle_texture.get_size()
+
+	var art: Vector2 = _bottle.texture.get_size()
+	_bottle_scale = 1.0
+	if bottle_height > 0.0 and art.y > 0.0:
+		_bottle_scale = bottle_height / art.y
+
+	_bottle.scale = Vector2.ONE * _bottle_scale
+	_bottle_size = art * _bottle_scale
 	_bottle.position = Vector2(SCREEN.x * 0.5, BOTTLE_Y)
 	add_child(_bottle)
 
@@ -1064,42 +1058,17 @@ func _card_label(text: String, size: int, colour: Color) -> Label:
 	return l
 
 
-## Three little stars, the first `lit` of them gold. Used in the reward legend
-## so the player sees the shape they're aiming for rather than reading "2/3".
-func _mini_stars(lit: int) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 3)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for i in 3:
-		var s := TextureRect.new()
-		s.texture = _star_small_lit if i < lit else _star_small_dim
-		s.custom_minimum_size = Vector2(26, 26)
-		s.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		s.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(s)
-	return row
-
-
-## The whole promise: what each score is worth. Reads straight from
-## STAR_REWARDS, so changing the table changes the card too.
+## What a good brew is worth, in words. Reads straight from STAR_REWARDS, so
+## changing the table changes the card too.
 func _reward_legend() -> VBoxContainer:
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 8)
+	box.add_theme_constant_override("separation", 6)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	for stars in range(2, 4):
-		var line := HBoxContainer.new()
-		line.alignment = BoxContainer.ALIGNMENT_CENTER
-		line.add_theme_constant_override("separation", 14)
-		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		line.add_child(_mini_stars(stars))
-
-		var text := _card_label(_reward_phrase(reward_for(stars)), 22, Color(NAVY, 0.85))
-		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		text.autowrap_mode = TextServer.AUTOWRAP_OFF
-		line.add_child(text)
-
-		box.add_child(line)
+	box.add_child(_card_label("a good brew is worth "
+		+ _reward_phrase(reward_for(2)), 22, Color(NAVY, 0.85)))
+	box.add_child(_card_label("a perfect one, "
+		+ _reward_phrase(reward_for(3)), 22, Color(NAVY, 0.85)))
 
 	return box
 
@@ -1275,20 +1244,6 @@ func _circle_texture(radius: int, colour: Color) -> ImageTexture:
 		for x in d:
 			var dist: float = Vector2(float(x) + 0.5, float(y) + 0.5).distance_to(c)
 			var a: float = clampf((float(radius) - dist) / 2.0, 0.0, 1.0)
-			img.set_pixel(x, y, Color(colour.r, colour.g, colour.b, a))
-	return ImageTexture.create_from_image(img)
-
-
-func _star_texture(radius: int, colour: Color) -> ImageTexture:
-	var d: int = radius * 2
-	var img := Image.create(d, d, false, Image.FORMAT_RGBA8)
-	var c := Vector2(float(radius), float(radius))
-	for y in d:
-		for x in d:
-			var v: Vector2 = Vector2(float(x) + 0.5, float(y) + 0.5) - c
-			var spike: float = absf(cos(2.0 * v.angle()))
-			var edge: float = float(radius) * (0.16 + 0.84 * pow(spike, 3.0))
-			var a: float = clampf((edge - v.length()) / 2.0, 0.0, 1.0)
 			img.set_pixel(x, y, Color(colour.r, colour.g, colour.b, a))
 	return ImageTexture.create_from_image(img)
 

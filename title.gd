@@ -5,11 +5,11 @@ const CREAM := Color("faf0dc")
 const GOLD := Color("ffd778")
 
 @export_multiline var credits_text: String = \
-"""[font_size=34][color=#1a2278]The Last Words[/color][/font_size]
+"""[font_size=34][color=#1a2278]Last Words[/color][/font_size]
 
 [font_size=26][color=#1a2278]Made by[/color][/font_size]
-Programming, Level Design — Soph
-All Art Assets (except for the poorly drawn potion game LOL) — Chloe
+Programming, Level Design, Poorly Drawn Assets — Soph
+All Art Assets (except for the poorly drawn assets LOL) — Chloe
 
 [font_size=26][color=#1a2278]Music[/color][/font_size]
 Title: "Piano-Piano Music" by [url=https://pixabay.com/users/paulyudin-27739282/]Pavel Bekirov[/url] from [url=https://pixabay.com/]Pixabay[/url]
@@ -27,7 +27,7 @@ Skill: "Select Magic" by [url=https://freesound.org/people/DAN2008/sounds/848506
 TV static: "tv static from wtic in 1957" by [url=https://freesound.org/people/joedeshon/sounds/78074/]joedeshon[/url]
 TV remote: "Power Button on TV Remote" by [url=https://freesound.org/people/pfranzen/sounds/340453/]pfranzen[/url]
 
-All other sound effects by [url=https://kenney.nl/assets/ui-audio]Kenney[/url]
+All other sound effects by [url=https://kenney.nl/assets/ui-audio]Kenney[/url]. My inspiration. Thank you so much!
 
 [font_size=26][color=#1a2278]Built with[/color][/font_size]
 Godot 4.4 · Dialogue Manager
@@ -88,7 +88,8 @@ func _on_start_pressed() -> void:
 	if _open:
 		return
 	Sfx.play("game_start")
-	get_tree().change_scene_to_file("res://scenes/intro.tscn")
+	# the cutscene hands off to the intro when it's done, or when it's skipped
+	get_tree().change_scene_to_file("res://scenes/cutscene.tscn")
 
 
 func _on_continue_pressed() -> void:
@@ -96,7 +97,7 @@ func _on_continue_pressed() -> void:
 		return
 	Sfx.play("ui_click")
 	if Game.current_reading == 0:
-		get_tree().change_scene_to_file("res://scenes/intro.tscn")
+		get_tree().change_scene_to_file("res://scenes/cutscene.tscn")
 	elif Game.current_reading == 1:
 		get_tree().change_scene_to_file("res://scenes/story1.tscn")
 

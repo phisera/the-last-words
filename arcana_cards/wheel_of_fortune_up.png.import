@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d35pus61g641k"
-path="res://.godot/imported/bg_potion.png-8dd9745805f079f540a56c52f0ef6707.ctex"
+uid="uid://kc1ktm3mdta5"
+path="res://.godot/imported/wheel_of_fortune_up.png-226e9ec5114c9cc0d89c2efeb9899bba.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/backgrounds/bg_potion.png"
-dest_files=["res://.godot/imported/bg_potion.png-8dd9745805f079f540a56c52f0ef6707.ctex"]
+source_file="res://arcana_cards/wheel_of_fortune_up.png"
+dest_files=["res://.godot/imported/wheel_of_fortune_up.png-226e9ec5114c9cc0d89c2efeb9899bba.ctex"]
 
 [params]
 

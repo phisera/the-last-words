@@ -1,0 +1,98 @@
+[gd_scene load_steps=2 format=3]
+
+; One arcana: its name, and the two faces side by side.
+;
+; Edit this like any other scene — move things, resize the cards, change the
+; fonts. arcana_guide.gd only fills in the text and the textures; it never
+; creates or positions anything in here.
+;
+; The node NAMES are what the script looks for, so keep these:
+;   card_name, upright/card, upright/tag, upright/trait, upright/meaning,
+;   and the same four under reversed.
+
+[sub_resource type="LabelSettings" id="LabelSettings_meaning"]
+font_size = 13
+font_color = Color(0.00392157, 0.0117647, 0.34902, 0.6)
+
+[node name="ArcanaEntry" type="VBoxContainer"]
+offset_right = 456.0
+offset_bottom = 400.0
+theme_override_constants/separation = 6
+
+[node name="card_name" type="Label" parent="."]
+layout_mode = 2
+text = "The Fool"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.00392157, 0.0117647, 0.34902, 1)
+
+[node name="faces" type="HBoxContainer" parent="."]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 20
+
+[node name="upright" type="VBoxContainer" parent="faces"]
+custom_minimum_size = Vector2(218, 0)
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="card" type="TextureRect" parent="faces/upright"]
+custom_minimum_size = Vector2(218, 305)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="tag" type="Label" parent="faces/upright"]
+layout_mode = 2
+text = "upright"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.00392157, 0.0117647, 0.34902, 0.5)
+
+[node name="trait" type="Label" parent="faces/upright"]
+layout_mode = 2
+text = "IDEALISM"
+horizontal_alignment = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.00392157, 0.0117647, 0.34902, 1)
+
+[node name="meaning" type="Label" parent="faces/upright"]
+layout_mode = 2
+text = "optimistic for better circumstances"
+horizontal_alignment = 1
+autowrap_mode = 3
+label_settings = SubResource("LabelSettings_meaning")
+
+[node name="reversed" type="VBoxContainer" parent="faces"]
+custom_minimum_size = Vector2(218, 0)
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="card" type="TextureRect" parent="faces/reversed"]
+custom_minimum_size = Vector2(218, 305)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="tag" type="Label" parent="faces/reversed"]
+layout_mode = 2
+text = "reversed"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.772549, 0.360784, 0.141176, 0.5)
+
+[node name="trait" type="Label" parent="faces/reversed"]
+layout_mode = 2
+text = "IMPULSIVE"
+horizontal_alignment = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.772549, 0.360784, 0.141176, 1)
+
+[node name="meaning" type="Label" parent="faces/reversed"]
+layout_mode = 2
+text = "not thinking clearly; in a rush"
+horizontal_alignment = 1
+autowrap_mode = 3
+label_settings = SubResource("LabelSettings_meaning")

@@ -75,6 +75,12 @@ func stop_all() -> void:
 		p.stop()
 
 
+## The raw stream behind a key, for anything that needs its own player —
+## looping room tone, mostly. play() is one-shot only.
+func stream_for(key: String) -> AudioStream:
+	return _load(key)
+
+
 # ─────────────────────────── music ───────────────────────────
 
 ## Crossfades if something else is already playing. Calling it with the track
