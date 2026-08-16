@@ -155,6 +155,9 @@ func _ready() -> void:
 	mutation_cooldown.timeout.connect(_on_mutation_cooldown_timeout)
 	add_child(mutation_cooldown)
 
+	# Dialogue Manager fires this once per revealed character.
+	dialogue_label.spoke.connect(_on_spoke)
+
 	if auto_start:
 		if not is_instance_valid(dialogue_resource):
 			assert(false, DMConstants.get_error_message(DMConstants.ERR_MISSING_RESOURCE_FOR_AUTOSTART))
@@ -225,6 +228,8 @@ func apply_dialogue_line() -> void:
 	dialogue_label.visible_ratio = 0.0
 	await apply_bubble(dialogue_line.character)
 
+	Sfx.play_varied("bubble_pop", 0.06, 0.8)
+
 	if not dialogue_line.text.is_empty():
 		dialogue_label.type_out()
 		await dialogue_label.finished_typing
@@ -238,6 +243,7 @@ func apply_dialogue_line() -> void:
 	elif dialogue_line.responses.size() > 0:
 		balloon.focus_mode = Control.FOCUS_NONE
 		responses_menu.show()
+		_wire_response_sounds(responses_menu)
 	elif dialogue_line.time != "":
 		var time: float = dialogue_line.text.length() * 0.02 if dialogue_line.time == "auto" else dialogue_line.time.to_float()
 		await get_tree().create_timer(time).timeout
@@ -424,7 +430,44 @@ func _on_balloon_gui_input(event: InputEvent) -> void:
 
 
 func _on_responses_menu_response_selected(response: DialogueResponse) -> void:
+	Sfx.play("choice_pick")
 	next(response.next_id)
+
+
+#region Sound
+
+## One blip per few characters. Every single one turns into a buzz, and spaces
+## and punctuation shouldn't make a sound at all.
+const BLIP_EVERY := 3
+
+
+func _on_spoke(letter: String, letter_index: int, _speed: float) -> void:
+	if letter.strip_edges() == "":
+		return
+	if letter_index % BLIP_EVERY != 0:
+		return
+	if not is_instance_valid(dialogue_line):
+		return
+
+	# the star and the cartomancer get the same file at different pitches, which
+	# is enough for the ear to tell them apart
+	var is_star: bool = dialogue_line.character in STAR_NAMES
+	Sfx.play_varied("blip_star" if is_star else "blip_mc", 0.12, 0.85)
+
+
+## The responses menu rebuilds its buttons every time, so this runs each time
+## it's shown rather than once at startup.
+func _wire_response_sounds(from: Node) -> void:
+	for child in from.get_children():
+		if child is BaseButton and not child.mouse_entered.is_connected(_on_choice_hover):
+			child.mouse_entered.connect(_on_choice_hover)
+		_wire_response_sounds(child)
+
+
+func _on_choice_hover() -> void:
+	Sfx.play("choice_hover", 1.0, 0.6)
+
+#endregion
 
 
 #endregion

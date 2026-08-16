@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://br5fj1kgxj2md"
-path="res://.godot/imported/shadow_soft.png-c7b3c342f44cb203ce434396ef85480c.ctex"
+uid="uid://cyxv22egn4y5a"
+path="res://.godot/imported/stargazing button.png-a23ff21b4e10a73d53ebb2d1a5fbcdf1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/shadow_soft.png"
-dest_files=["res://.godot/imported/shadow_soft.png-c7b3c342f44cb203ce434396ef85480c.ctex"]
+source_file="res://assets/props/stargazing button.png"
+dest_files=["res://.godot/imported/stargazing button.png-a23ff21b4e10a73d53ebb2d1a5fbcdf1.ctex"]
 
 [params]
 

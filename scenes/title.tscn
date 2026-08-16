@@ -17,6 +17,7 @@ grow_vertical = 2
 script = ExtResource("1_kpexm")
 
 [node name="background" type="TextureRect" parent="."]
+clip_contents = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -26,7 +27,7 @@ grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("2_wosw1")
 expand_mode = 1
-stretch_mode = 6
+stretch_mode = 5
 
 [node name="start" type="TextureButton" parent="."]
 layout_mode = 0
@@ -68,9 +69,7 @@ offset_right = 1221.0
 offset_bottom = 657.0
 text = "Credits"
 
-[node name="startcamera" type="Camera2D" parent="."]
-position = Vector2(643, 366)
-scale = Vector2(-233.124, -5.29037)
+[node name="credits" type="CanvasLayer" parent="."]
 
 [connection signal="mouse_entered" from="start" to="." method="_on_start_mouse_entered"]
 [connection signal="pressed" from="start" to="." method="_on_start_pressed"]

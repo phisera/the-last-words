@@ -1,16 +1,8 @@
 extends Node2D
 
-# Story 1 — walkthrough, potion, dream, reading.
-#
-# IMPORTANT: potion_layer.gd must NOT be a node in this scene. If it is, its
-# _ready() runs the moment the scene loads and the minigame starts on top of
-# the walkthrough. It gets created in code, below, when the button is pressed.
-
 const BALLOON := preload("res://scenes/balloon.tscn")
 const HighlightLayer := preload("res://highlight_layer.gd")
 
-# loaded at runtime rather than preloaded, so a wrong path is a readable error
-# instead of the whole script refusing to parse
 const POTION_LAYER_PATHS: Array[String] = [
 	"res://potion_layer.gd",
 	"res://scenes/potion_layer.gd",
@@ -27,6 +19,10 @@ const POTION_LAYER_PATHS: Array[String] = [
 @export var potion_backdrop: Texture2D
 ## What the button says.
 @export var potion_button_text: String = "make potion"
+## The dream. Loaded once the brewing is finished, and again if she goes back.
+@export_file("*.tscn") var dream_scene: String = "res://scenes/story1scene.tscn"
+## What the return-to-the-dream button says.
+@export var dream_button_text: String = "back to the dream"
 ## Prints every phase change. Handy while the flow is still moving around.
 @export var debug_flow: bool = true
 
@@ -56,13 +52,18 @@ var attempts_left: int = 0
 var _waiting_on_dialogue: bool = false
 
 var _highlight: CanvasLayer
-var _stargaze_button: Button
+## BaseButton, not Button. The node in the scene is a TextureButton, and those
+## are siblings under BaseButton — `as Button` on a TextureButton gives null.
+var _stargaze_button: BaseButton
 var _potion_button: Button
+var _dream_button: Button
 var _potion: CanvasLayer
 
 
 func _ready() -> void:
 	attempts_left = max_attempts
+
+	Sfx.music("music_wheel")
 
 	$stargaze.visible = false
 
@@ -71,14 +72,63 @@ func _ready() -> void:
 
 	_build_potion_button()
 
-	_stargaze_button = get_node_or_null(stargaze_button_path) as Button
+	_stargaze_button = get_node_or_null(stargaze_button_path) as BaseButton
 	if _stargaze_button != null:
 		_stargaze_button.disabled = true
+	else:
+		push_warning("[story1] No button at stargaze_button_path — the wheel " +
+			"will never lock or unlock.")
 
 	_set_wheel_enabled(false)
 
 	DialogueManager.dialogue_ended.connect(_on_dialogue_ended)
+
+	var game_state := get_node_or_null("/root/Game")
+
+	# Waking up from the dream for the first time: collect what the brew earned.
+	if game_state != null and game_state.potion_done:
+		_collect_brew(game_state)
+		_open_wheel()
+		return
+
+	# Been here before — she just went back to look at the room again.
+	if game_state != null and game_state.wheel_ready:
+		_open_wheel()
+		return
+
 	_start_dialogue("story1_start")
+
+
+## The reward is paid out here rather than at the end of the brew, because
+## nothing on that node survived the scene change into the dream.
+func _collect_brew(game_state: Node) -> void:
+	var stars: int = game_state.potion_stars
+
+	var last: int = PotionGame.STAR_REWARDS.size() - 1
+	var earned: int = PotionGame.STAR_REWARDS[clampi(stars, 0, last)]
+	attempts_left += earned
+
+	# cleared so it only ever pays out once
+	game_state.potion_done = false
+
+	_log("brew collected — %d stars, %d extra attempts, %d total"
+		% [stars, earned, attempts_left])
+
+
+## No walkthrough, no potion button, wheel live.
+func _open_wheel() -> void:
+	phase = Phase.READY
+	_potion_button.visible = false
+	_set_wheel_enabled(true)
+
+	if _stargaze_button != null:
+		_stargaze_button.disabled = false
+
+	_show_dream_button()
+
+	var game_state := get_node_or_null("/root/Game")
+	if game_state != null:
+		game_state.wheel_ready = true
 
 
 func _log(msg: String) -> void:
@@ -111,6 +161,45 @@ func _build_potion_button() -> void:
 	_potion_button.pressed.connect(_on_potion_pressed)
 	_potion_button.visible = false          # only appears when it's time
 	ui.add_child(_potion_button)
+
+	# A way back into the dream, in case they left before reading everything.
+	# Bottom-left, out of the way of the wheel and the stargaze button.
+	_dream_button = Button.new()
+	_dream_button.text = dream_button_text
+	_dream_button.focus_mode = Control.FOCUS_NONE
+	_dream_button.custom_minimum_size = Vector2(230, 58)
+	_dream_button.size = Vector2(230, 58)
+	_dream_button.position = Vector2(40.0, screen.y - 90.0)
+	_dream_button.add_theme_color_override("font_color", NAVY)
+	_dream_button.add_theme_color_override("font_hover_color", NAVY)
+	_dream_button.add_theme_color_override("font_pressed_color", NAVY)
+	_dream_button.add_theme_font_size_override("font_size", 21)
+	_dream_button.add_theme_stylebox_override("normal", _pill(CREAM))
+	_dream_button.add_theme_stylebox_override("hover", _pill(Color.WHITE))
+	_dream_button.add_theme_stylebox_override("pressed", _pill(GOLD))
+	_dream_button.pressed.connect(_on_dream_pressed)
+	_dream_button.visible = false
+	_dream_button.modulate.a = 0.7           # quieter than the real actions
+	ui.add_child(_dream_button)
+
+
+## Only offered once she's woken up — before that there's no dream to go back to.
+func _show_dream_button() -> void:
+	if _dream_button == null:
+		return
+	_dream_button.visible = true
+
+
+func _on_dream_pressed() -> void:
+	if phase != Phase.READY:
+		return
+	if not ResourceLoader.exists(dream_scene):
+		push_error("[story1] dream_scene not found: " + dream_scene)
+		return
+
+	Sfx.play("ui_click")
+	_log("going back into the dream")
+	get_tree().change_scene_to_file(dream_scene)
 
 
 func _pill(bg: Color) -> StyleBoxFlat:
@@ -190,6 +279,7 @@ func _on_potion_pressed() -> void:
 		_log("potion press ignored, phase %d" % phase)
 		return
 
+	Sfx.play("ui_click")
 	_potion_button.visible = false
 	_highlight.clear()
 	phase = Phase.BREWING
@@ -221,34 +311,32 @@ func _on_potion_pressed() -> void:
 	add_child(_potion)
 
 
+## She drinks it and falls asleep, so the dream is the next scene. The reward
+## isn't handed out here — it's stored and collected when she wakes back up at
+## the wheel, since nothing on this node survives a scene change.
 func _on_potion_done(score: int, stars: int, misses: int) -> void:
 	_potion = null
 	_log("potion done — %d points, %d stars, %d missed" % [score, stars, misses])
 
-	# Read from the same table the potion's title card promises from, so the
-	# reward can never disagree with what the player was told.
-	var last: int = PotionGame.STAR_REWARDS.size() - 1
-	var earned: int = PotionGame.STAR_REWARDS[clampi(stars, 0, last)]
-	attempts_left += earned
-	_log("earned %d extra attempts, %d left" % [earned, attempts_left])
+	var game_state := get_node_or_null("/root/Game")
+	if game_state != null:
+		game_state.potion_stars = stars
+		game_state.potion_done = true
 
-	# a perfect brew also steadies her hands next time
-	if stars >= 3:
-		var game_state := get_node_or_null("/root/Game")
-		if game_state != null:
+		# a perfect brew also steadies her hands next time
+		if stars >= 3:
 			game_state.skills_unlocked = mini(3, game_state.skills_unlocked + 1)
+	else:
+		push_warning("[wheel] No Game autoload — the brew's stars will be lost.")
 
 	phase = Phase.DREAMING
 
-	var title: String = "dream_%d_stars" % stars
-	if dialogue_resource != null and dialogue_resource.titles.has(title):
-		_start_dialogue(title)          # Mother comments on the potion
-	elif dialogue_resource != null and dialogue_resource.titles.has("dream_enter"):
-		_start_dialogue("dream_enter")
-	else:
-		# nothing written yet — carry on so the scene stays playable
-		_waiting_on_dialogue = true
-		_on_dialogue_ended(dialogue_resource)
+	if not ResourceLoader.exists(dream_scene):
+		push_error("[wheel] dream_scene not found: " + dream_scene)
+		return
+
+	_log("sleeping — loading %s" % dream_scene)
+	get_tree().change_scene_to_file(dream_scene)
 
 
 # ─────────────────────────── highlights ───────────────────────────
@@ -259,12 +347,12 @@ func highlight(target: String) -> void:
 		_highlight.clear()
 		return
 
-	if target == "stargaze" and _stargaze_button != null:
+	if target == "stargaze":
+		if _stargaze_button == null:
+			push_warning("[story1] stargaze_button_path isn't pointing at anything.")
+			_highlight.clear()
+			return
 		_highlight.show_rect(_stargaze_button.get_global_rect())
-		return
-
-	if target == "potion" and _potion_button != null and _potion_button.visible:
-		_highlight.show_rect(_potion_button.get_global_rect())
 		return
 
 	var rect: Rect2 = _rect_for(target)
@@ -274,7 +362,6 @@ func highlight(target: String) -> void:
 		return
 
 	_highlight.show_rect(rect)
-
 
 ## Screen-space rectangle for a target, whichever space it lives in.
 func _rect_for(target: String) -> Rect2:

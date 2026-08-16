@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cabgktmroo5r5"
-path="res://.godot/imported/box_pink.png-702e6037959f79563c938a3e128d0213.ctex"
+uid="uid://do4ufq2ij1rbr"
+path="res://.godot/imported/tv_1995.png-783089e37c3799eb74fbf9a0c12d2a82.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/box_pink.png"
-dest_files=["res://.godot/imported/box_pink.png-702e6037959f79563c938a3e128d0213.ctex"]
+source_file="res://story1_clues/tv_1995.png"
+dest_files=["res://.godot/imported/tv_1995.png-783089e37c3799eb74fbf9a0c12d2a82.ctex"]
 
 [params]
 

@@ -1,0 +1,49 @@
+[gd_scene load_steps=5 format=3 uid="uid://b5lst6b7udh2c"]
+
+[ext_resource type="Script" uid="uid://c3eu4b262hoq1" path="res://dream.gd" id="1_06l75"]
+[ext_resource type="Texture2D" uid="uid://dmjyw3svmq14i" path="res://assets/backgrounds/bg_story1.png" id="1_r65b4"]
+[ext_resource type="FontFile" uid="uid://b2qbmpcexhqfi" path="res://assets/fonts/Sniglet-Regular.ttf" id="2_0mxo4"]
+[ext_resource type="Script" uid="uid://soww0n5c7fyc" path="res://hotspot.gd" id="4_j3ab0"]
+
+[node name="Story1Scene" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_06l75")
+ui_font = ExtResource("2_0mxo4")
+
+[node name="background" type="TextureRect" parent="."]
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+texture = ExtResource("1_r65b4")
+stretch_mode = 5
+
+[node name="tv" type="Control" parent="."]
+anchors_preset = 0
+offset_left = 434.0
+offset_top = 162.0
+offset_right = 485.0
+offset_bottom = 236.0
+mouse_filter = 1
+script = ExtResource("4_j3ab0")
+id = "tv"
+
+[node name="fridge" type="Control" parent="."]
+anchors_preset = 0
+offset_left = 737.0
+offset_top = 149.0
+offset_right = 951.0
+offset_bottom = 340.0
+mouse_default_cursor_shape = 2
+script = ExtResource("4_j3ab0")
+id = "fridge"
+
+[node name="cabinet" type="Control" parent="."]
+anchors_preset = 0
+offset_left = 804.0
+offset_top = 348.0
+offset_right = 1081.0
+offset_bottom = 549.0
+mouse_default_cursor_shape = 2
+script = ExtResource("4_j3ab0")
+id = "cabinet"

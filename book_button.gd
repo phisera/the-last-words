@@ -25,6 +25,9 @@ func _ready() -> void:
 
 
 func _on_hover(entering: bool) -> void:
+	if entering:
+		Sfx.play("book_hover", 1.0, 0.7)
+
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 

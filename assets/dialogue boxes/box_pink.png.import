@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1s7ikyaoo658"
-path="res://.godot/imported/stargaze_spot.png-37b19c7acb3fa2bd22555fa9960908e8.ctex"
+uid="uid://cabgktmroo5r5"
+path="res://.godot/imported/box_pink.png-2ecc2e493a81f7d56e118f47f1be026a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/stargaze_spot.png"
-dest_files=["res://.godot/imported/stargaze_spot.png-37b19c7acb3fa2bd22555fa9960908e8.ctex"]
+source_file="res://assets/dialogue boxes/box_pink.png"
+dest_files=["res://.godot/imported/box_pink.png-2ecc2e493a81f7d56e118f47f1be026a.ctex"]
 
 [params]
 

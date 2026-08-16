@@ -6,15 +6,15 @@ enum Difficulty { GENTLE, ORDINARY, RESTLESS }
 
 const SETTINGS := {
 	Difficulty.GENTLE: {
-		"motes": 7, "fall": 95.0, "spawn": 0.80, "heavy": 1.6,
+		"motes": 12, "fall": 95.0, "spawn": 0.80, "heavy": 1.6,
 		"floor": 1.8, "radius": 52.0, "sun": 0.22,
 	},
 	Difficulty.ORDINARY: {
-		"motes": 10, "fall": 130.0, "spawn": 0.58, "heavy": 2.4,
+		"motes": 18, "fall": 130.0, "spawn": 0.58, "heavy": 2.4,
 		"floor": 1.0, "radius": 42.0, "sun": 0.34,
 	},
 	Difficulty.RESTLESS: {
-		"motes": 13, "fall": 165.0, "spawn": 0.44, "heavy": 3.0,
+		"motes": 24, "fall": 165.0, "spawn": 0.44, "heavy": 3.0,
 		"floor": 0.7, "radius": 36.0, "sun": 0.44,
 	},
 }
@@ -25,8 +25,6 @@ const DIFFICULTY_NAMES := ["gentle", "ordinary", "restless"]
 ## so the promise on the card and the reward that lands can't drift apart.
 const STAR_REWARDS := [0, 0, 1, 2]
 
-## each catch costs more than the last
-const HEAVY_ACCEL := 0.26
 ## suns fall faster, so they arrive before you've finished deciding
 const SUN_SPEED := 1.25
 ## how many spawns a bag covers — bigger is more random, smaller is more even
@@ -56,6 +54,22 @@ const ART_SOLID := 0.62
 @export_range(1.0, 14.0, 0.25) var base_follow: float = 6.0
 ## Scales all of it at once. 0.5 is twice as sluggish, 2.0 twice as sharp.
 @export_range(0.2, 2.0, 0.05) var responsiveness: float = 1.0
+## How the weight builds across the run. 1.0 is a straight line. Below 1 it
+## gets heavy early; above 1 it stays light and then lands on you at the end.
+@export_range(0.4, 3.0, 0.1) var weight_curve: float = 1.7
+## Seconds of play before the give-up button appears.
+@export_range(0.0, 60.0, 1.0) var skip_delay: float = 14.0
+@export_group("")
+
+@export_group("Scoring")
+## Fractions of a flawless run. Par assumes a perfect unbroken streak, which
+## nobody actually manages, so these sit well below 1.0.
+@export_range(0.2, 0.95, 0.01) var two_star_at: float = 0.45
+@export_range(0.3, 1.00, 0.01) var three_star_at: float = 0.72
+## Misses forgiven before the streak starts taking damage.
+@export_range(0, 5, 1) var free_misses: int = 1
+## Prints score against par at the end. Turn on while tuning the thresholds.
+@export var debug_score: bool = false
 @export_group("")
 
 @export_group("Art")
@@ -107,11 +121,11 @@ const WIDE_TIME := 5.0
 
 # scoring
 const POINTS_BASE := 100
-const STREAK_STEP := 0.25
+## how much each unbroken catch adds to the multiplier — a bigger step means a
+## faster climb back after a break
+const STREAK_STEP := 0.34
 const STREAK_CAP := 3.0
 const SUN_PENALTY := 250
-const TWO_STAR := 0.55
-const THREE_STAR := 0.85
 
 enum Mode { INTRO, SETTINGS, TUTORIAL, PLAY, ENDING }
 enum Step { MOVE, CATCH, DODGE, READY }
@@ -139,6 +153,7 @@ var _hud_row: HBoxContainer
 
 var _intro_panel: PanelContainer
 var _settings_panel: PanelContainer
+var _skip_button: Button
 var _difficulty_buttons: Array = []
 var _tutorial_button: Button
 
@@ -155,6 +170,9 @@ var _score: int = 0
 var _streak: int = 0
 var _par: float = 1.0
 var _heaviness: float = 0.0
+## penalty weight from caught suns, added on top of the ramp
+var _sun_weight: float = 0.0
+var _play_started: float = 0.0
 var _follow: float = 6.0
 var _spawn_timer: float = 0.0
 var _elapsed: float = 0.0
@@ -178,6 +196,7 @@ func _ready() -> void:
 	_recalculate()
 	_build()
 	_show_intro()
+	Sfx.music("music_potion")
 
 
 ## One theme on the root Control of each layer. Every button and label under it
@@ -236,12 +255,30 @@ func _process(delta: float) -> void:
 	if _steady_left == 0.0 and _bottle.modulate != Color.WHITE:
 		_bottle.modulate = Color.WHITE
 
+	# offered during the walkthrough too — someone stuck on step two is exactly
+	# the person who wants a way out
+	_maybe_offer_skip()
+
 	if _mode == Mode.TUTORIAL:
 		_tutorial(delta)
 	else:
 		_spawn(delta)
 
 	_move_motes(delta)
+
+
+## The way out only appears once they've had a real go at it. Offering it from
+## the first second reads as "this is going to be unpleasant".
+func _maybe_offer_skip() -> void:
+	if _skip_button == null or _skip_button.visible:
+		return
+	if _elapsed - _play_started < skip_delay:
+		return
+
+	_skip_button.visible = true
+	_skip_button.modulate.a = 0.0
+	var t := create_tween()
+	t.tween_property(_skip_button, "modulate:a", 0.55, 0.6)
 
 
 # ─────────────────────────── rewards ───────────────────────────
@@ -271,6 +308,9 @@ func _show_intro() -> void:
 func _on_start_pressed() -> void:
 	_intro_panel.visible = false
 	_hud_row.visible = true
+	# counted from here, not from _begin_play, so a slow tutorial doesn't push
+	# the way out even further away
+	_play_started = _elapsed
 
 	if tutorial:
 		_mode = Mode.TUTORIAL
@@ -310,6 +350,17 @@ func _on_skip_pressed() -> void:
 	# some people are here for the letters, not the catching
 	_mode = Mode.ENDING
 	finished.emit(0, 1, 0)
+
+
+## Giving up mid-run. They keep whatever they scored, but it's worth one star —
+## no extra stargazes. Nobody should be stuck at a minigame they've stopped
+## enjoying, and nobody should be able to farm the reward by quitting either.
+func _on_give_up_pressed() -> void:
+	if _mode != Mode.PLAY and _mode != Mode.TUTORIAL:
+		return
+	_mode = Mode.ENDING
+	Sfx.play("ui_back")
+	finished.emit(_score, 1, _misses)
 
 
 func _refresh_settings() -> void:
@@ -374,6 +425,7 @@ func _begin_play() -> void:
 	_score = 0
 	_streak = 0
 	_heaviness = 0.0
+	_sun_weight = 0.0
 	_spawn_timer = 0.35
 	_hud_row.visible = true
 	_update_fill()
@@ -505,8 +557,19 @@ func _sync_liquid() -> void:
 
 func _update_fill() -> void:
 	_fill_ratio = clampf(float(_caught) / float(_needed), 0.0, 1.0)
+	_update_heaviness()
 	_sync_liquid()
 	_drain.color.a = MAX_DESAT * _fill_ratio
+
+
+## The weight is a function of how full the bottle is, not of how many catches
+## have happened. That way the ramp always spans the whole run — make the run
+## twice as long and it still ends at exactly the same maximum drag, instead of
+## bottoming out a third of the way in.
+func _update_heaviness() -> void:
+	var floor_speed: float = SETTINGS[difficulty]["floor"]
+	var span: float = maxf(0.0, base_follow - floor_speed)
+	_heaviness = span * pow(_fill_ratio, weight_curve) + _sun_weight
 
 
 # ─────────────────────────── motes ───────────────────────────
@@ -634,8 +697,11 @@ func _on_caught() -> void:
 
 	_caught += 1
 	_streak += 1
-	# each catch costs more than the last, so the back half is the hard half
-	_heaviness += heavy * (1.0 + HEAVY_ACCEL * float(_caught - 1))
+
+	# the catch itself, then the streak pip climbing a step behind it
+	Sfx.play_varied("moon_catch", 0.10)
+	if _streak >= 2:
+		Sfx.play_step("streak_up", mini(_streak - 2, 8), 0.09)
 
 	_score += _points_for_catch()
 	_refresh_hud()
@@ -653,17 +719,29 @@ func _on_sun() -> void:
 	_streak = 0
 	_score = maxi(0, _score - SUN_PENALTY)
 
+	# the extra weight from a sun sits on top of the ramp and never comes off,
+	# so a greedy grab makes everything after it worse
 	var heavy: float = SETTINGS[difficulty]["heavy"]
-	_heaviness += heavy * 0.5
+	_sun_weight += heavy * 0.5
+
+	Sfx.play("sun_catch")
 
 	_refresh_hud()
 	_update_fill()
 	_punish_flash()
 
 
+## A dropped mote used to wipe the streak, which meant one slip in an eighteen
+## mote run put three stars out of reach. Now the first few are free and after
+## that it halves instead of resetting — sloppiness still costs, but a single
+## mistake isn't the whole run.
 func _on_missed() -> void:
 	_misses += 1
-	_streak = 0
+
+	if _misses > free_misses:
+		_streak = _streak / 2
+
+	Sfx.play_varied("mote_miss", 0.12, 0.5)
 	_refresh_hud()
 
 
@@ -680,29 +758,39 @@ func _punish_flash() -> void:
 
 # ─────────────────────────── scoring ───────────────────────────
 
+## A catch late in the run is worth more, because the bottle is harder to steer
+## by then. Worked out from the ramp directly rather than from the current
+## follow speed, so it matches the par below exactly.
 func _points_for_catch() -> int:
 	var streak_mult: float = minf(STREAK_CAP, 1.0 + STREAK_STEP * float(_streak - 1))
-	var floor_speed: float = SETTINGS[difficulty]["floor"]
-	var span: float = maxf(0.001, base_follow - floor_speed)
-	var sluggish: float = 1.0 + clampf((base_follow - _follow) / span, 0.0, 1.0)
+	var last: float = float(maxi(1, _needed - 1))
+	var progress: float = clampf(float(_caught - 1) / last, 0.0, 1.0)
+	var sluggish: float = 1.0 + pow(progress, weight_curve)
 	return int(float(POINTS_BASE) * streak_mult * sluggish)
 
 
+## What a flawless run scores. The star thresholds are fractions of this, so
+## changing the mote count or the curve rescales them automatically.
 func _clean_run_score() -> float:
 	var total: float = 0.0
 	var last: float = float(maxi(1, _needed - 1))
 	for i in _needed:
 		var streak_mult: float = minf(STREAK_CAP, 1.0 + STREAK_STEP * float(i))
-		var sluggish: float = 1.0 + float(i) / last
+		var sluggish: float = 1.0 + pow(float(i) / last, weight_curve)
 		total += float(POINTS_BASE) * streak_mult * sluggish
 	return total
 
 
 func _stars() -> int:
 	var frac: float = float(_score) / maxf(1.0, _par)
-	if frac >= THREE_STAR:
+
+	if debug_score:
+		print("[potion] score %d / par %d = %.2f  (2★ at %.2f, 3★ at %.2f)"
+			% [_score, int(_par), frac, two_star_at, three_star_at])
+
+	if frac >= three_star_at:
 		return 3
-	if frac >= TWO_STAR:
+	if frac >= two_star_at:
 		return 2
 	return 1
 
@@ -734,6 +822,7 @@ func use_skill(index: int) -> void:
 		return
 
 	_used[index] = true
+	Sfx.play("skill_use")
 	if index < _skill_buttons.size():
 		var b: TextureButton = _skill_buttons[index]
 		b.disabled = true
@@ -751,6 +840,9 @@ func use_skill(index: int) -> void:
 
 func _finish() -> void:
 	_mode = Mode.ENDING
+
+	if _skip_button != null:
+		_skip_button.visible = false
 
 	for m in _motes:
 		var node: Sprite2D = m["node"]
@@ -915,8 +1007,18 @@ func _make_button(text: String, width: float, on_press: Callable) -> Button:
 	b.add_theme_stylebox_override("normal", _pill(CREAM))
 	b.add_theme_stylebox_override("hover", _pill(Color.WHITE))
 	b.add_theme_stylebox_override("pressed", _pill(GOLD))
+	b.pressed.connect(_on_card_button)
 	b.pressed.connect(on_press)
+	b.mouse_entered.connect(_on_card_hover)
 	return b
+
+
+func _on_card_button() -> void:
+	Sfx.play("ui_click")
+
+
+func _on_card_hover() -> void:
+	Sfx.play("ui_hover", 1.0, 0.6)
 
 
 func _pop_in(panel: Control) -> void:
@@ -1113,6 +1215,17 @@ func _build_hud() -> void:
 	_streak_label.modulate.a = 0.0
 	root.add_child(_streak_label)
 
+	# tucked in the corner, half faded, deliberately not inviting
+	_skip_button = _make_button("give up", 170.0, _on_give_up_pressed)
+	_skip_button.add_theme_font_size_override("font_size", 19)
+	_skip_button.custom_minimum_size = Vector2(170, 48)
+	_skip_button.size = Vector2(170, 48)
+	_skip_button.position = Vector2(SCREEN.x - 210.0, SCREEN.y - 78.0)
+	_skip_button.visible = false
+	_skip_button.mouse_entered.connect(_fade_skip.bind(1.0))
+	_skip_button.mouse_exited.connect(_fade_skip.bind(0.55))
+	root.add_child(_skip_button)
+
 	# the tip pill is centred the same way the cards are
 	var tip_holder := CenterContainer.new()
 	tip_holder.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -1132,6 +1245,14 @@ func _build_hud() -> void:
 
 	_tip = _card_label("", 26, NAVY)
 	_tip_box.add_child(_tip)
+
+
+## It sits faded until you actually reach for it.
+func _fade_skip(to: float) -> void:
+	if _skip_button == null or not _skip_button.visible:
+		return
+	var t := create_tween()
+	t.tween_property(_skip_button, "modulate:a", to, 0.15)
 
 
 func _set_tip(text: String) -> void:

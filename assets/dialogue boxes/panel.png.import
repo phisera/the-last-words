@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bshbmwrxau6q6"
-path="res://.godot/imported/open envelope.png-2a94b4d82bcb1d5ff07c649996fb4e20.ctex"
+uid="uid://bs4mapkidhwdm"
+path="res://.godot/imported/panel.png-ca1021d9683b7ffc358e75499c26a7cb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fonts/open envelope.png"
-dest_files=["res://.godot/imported/open envelope.png-2a94b4d82bcb1d5ff07c649996fb4e20.ctex"]
+source_file="res://assets/dialogue boxes/panel.png"
+dest_files=["res://.godot/imported/panel.png-ca1021d9683b7ffc358e75499c26a7cb.ctex"]
 
 [params]
 

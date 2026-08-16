@@ -16,7 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://bjqdlerxfrhtd" path="res://assets/backgrounds/bg_wheel_desk.png" id="18_g52lx"]
 [ext_resource type="Texture2D" uid="uid://clqvmi4v837ow" path="res://assets/props/book_closed.png" id="19_dudfa"]
 [ext_resource type="Script" uid="uid://ds1xqiutnmn5s" path="res://book_button.gd" id="20_5gpbq"]
-[ext_resource type="Texture2D" uid="uid://cyxv22egn4y5a" path="res://assets/stargazing button.png" id="20_dwom6"]
+[ext_resource type="Texture2D" uid="uid://cyxv22egn4y5a" path="res://assets/props/stargazing button.png" id="20_dwom6"]
 [ext_resource type="Script" uid="uid://b185tg3qiiyg3" path="res://stargaze.gd" id="26_nrq6j"]
 [ext_resource type="Texture2D" uid="uid://dte3ysi4bs2w2" path="res://assets/props/star_lit.png" id="27_45gh2"]
 [ext_resource type="Texture2D" uid="uid://beilyh3vqtyp8" path="res://assets/props/star_dim.png" id="28_go70q"]

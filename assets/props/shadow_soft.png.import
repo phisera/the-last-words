@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ca3drbw7ufqgl"
-path="res://.godot/imported/box_cream.png-72d437adf3a3d0c0699e973769834211.ctex"
+uid="uid://br5fj1kgxj2md"
+path="res://.godot/imported/shadow_soft.png-308938892df214e561603d4ca9e2e3b8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/box_cream.png"
-dest_files=["res://.godot/imported/box_cream.png-72d437adf3a3d0c0699e973769834211.ctex"]
+source_file="res://assets/props/shadow_soft.png"
+dest_files=["res://.godot/imported/shadow_soft.png-308938892df214e561603d4ca9e2e3b8.ctex"]
 
 [params]
 

@@ -20,8 +20,13 @@ func _ready() -> void:
 
 	mouse_entered.connect(_on_hover.bind(true))
 	mouse_exited.connect(_on_hover.bind(false))
+	pressed.connect(_on_stargaze_sound)
 
 	start_pulse()
+
+
+func _on_stargaze_sound() -> void:
+	Sfx.play("stargaze_press")
 
 
 ## Only points inside the circle count as inside the button.
@@ -47,6 +52,9 @@ func stop_pulse() -> void:
 
 
 func _on_hover(entering: bool) -> void:
+	if entering:
+		Sfx.play("ui_hover", 1.0, 0.6)
+
 	if _hover != null and _hover.is_valid():
 		_hover.kill()
 

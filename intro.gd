@@ -20,6 +20,9 @@ var _name_layer: CanvasLayer
 var _name_input: LineEdit
 var _name_box: Control
 
+## Tracks the length of what's typed so backspaces don't click.
+var _name_length: int = 0
+
 
 func _ready() -> void:
 	_build_name_prompt()
@@ -64,9 +67,18 @@ func _ask_for_name() -> void:
 	await get_tree().process_frame
 	_name_box.pivot_offset = _name_box.size * 0.5
 	_name_box.scale = Vector2(0.7, 0.7)
+	Sfx.play("bubble_pop")
 	var tween := create_tween()
 	tween.tween_property(_name_box, "scale", Vector2.ONE, 0.25) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## One keystroke sound per character. Backspaces stay silent, otherwise
+## deleting a long name sounds like typing it.
+func _on_name_changed(new_text: String) -> void:
+	if new_text.length() > _name_length:
+		Sfx.play_varied("type_key", 0.1, 1.0)
+	_name_length = new_text.length()
 
 
 func _on_name_submitted(new_text: String) -> void:
@@ -79,6 +91,7 @@ func _on_name_submitted(new_text: String) -> void:
 		else:
 			push_warning("No Game autoload")
 
+	Sfx.play("name_confirm")
 	_name_layer.visible = false
 	_start_dialogue("intro_2")
 
@@ -134,6 +147,7 @@ func _build_name_prompt() -> void:
 	_name_input.add_theme_stylebox_override("normal", _input_style(false))
 	_name_input.add_theme_stylebox_override("focus", _input_style(true))
 	_name_input.text_submitted.connect(_on_name_submitted)
+	_name_input.text_changed.connect(_on_name_changed)
 	column.add_child(_name_input)
 
 	var hint := Label.new()

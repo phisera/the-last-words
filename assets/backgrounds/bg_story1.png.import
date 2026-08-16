@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://pavpxep2otag"
-path="res://.godot/imported/box_white.png-244affc3f18065bb032db18639fe3350.ctex"
+uid="uid://dmjyw3svmq14i"
+path="res://.godot/imported/bg_story1.png-233d642be864e932a3541ec6ade4bec5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/box_white.png"
-dest_files=["res://.godot/imported/box_white.png-244affc3f18065bb032db18639fe3350.ctex"]
+source_file="res://assets/backgrounds/bg_story1.png"
+dest_files=["res://.godot/imported/bg_story1.png-233d642be864e932a3541ec6ade4bec5.ctex"]
 
 [params]
 
