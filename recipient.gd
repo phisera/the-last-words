@@ -1,22 +1,9 @@
 extends Control
-
-## One row. Needs the nodes portrait / who / note inside it.
 @export var option_scene: PackedScene
-
-## Where the portraits live. A person's "art" is a file name inside this.
 @export_dir var portrait_dir: String = "res://recipients_aug16"
-
-## Where to go once she's chosen.
 @export_file("*.tscn") var win_scene: String = "res://scenes/win.tscn"
-
-## How long the chosen row stays lit before the ending arrives.
 @export_range(0.0, 3.0, 0.05) var choose_delay: float = 0.9
-
-## What a wrong name gets told. The choice isn't taken and she picks again —
-## there's nothing to lose here, only something to be sure of.
 @export var refusal_line: String = "Not quite. Look again."
-
-## How long that stays up before the question comes back.
 @export_range(0.5, 5.0, 0.1) var refusal_hold: float = 1.8
 
 @export var music_key: String = "music_wheel"
@@ -71,9 +58,6 @@ func _ready() -> void:
 	_build_rows()
 	_appear()
 
-
-## Whichever label the question is written in. The subtitle if there is one,
-## otherwise the title.
 func _voice() -> Label:
 	if _subtitle != null:
 		return _subtitle
@@ -140,9 +124,6 @@ func _appear() -> void:
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_property(_panel, "modulate:a", 1.0, 0.3)
 
-
-# ─────────────────────────── choosing ───────────────────────────
-
 func _on_chosen(person: Dictionary, row: BaseButton) -> void:
 	if _choosing:
 		return
@@ -175,9 +156,6 @@ func _on_chosen(person: Dictionary, row: BaseButton) -> void:
 	t.tween_interval(choose_delay)
 	t.tween_callback(_go_to_win)
 
-
-## Says no and lets her pick again. The row flinches rather than sliding — a
-## position tween would fight the container that put it there.
 func _refuse(row: BaseButton) -> void:
 	var voice := _voice()
 	if voice != null:
@@ -190,7 +168,6 @@ func _refuse(row: BaseButton) -> void:
 	t.tween_property(row, "scale", Vector2.ONE, 0.22) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-	# a second wrong guess restarts the clock instead of cutting the first short
 	_refusals += 1
 	var mine: int = _refusals
 	await get_tree().create_timer(refusal_hold).timeout
