@@ -21,75 +21,48 @@ const SETTINGS := {
 
 const DIFFICULTY_NAMES := ["gentle", "ordinary", "restless"]
 
-## Extra stargazes earned, indexed by star count. story1 reads this same table
-## so the promise on the card and the reward that lands can't drift apart.
 const STAR_REWARDS := [0, 0, 1, 2]
 
-## suns fall faster, so they arrive before you've finished deciding
 const SUN_SPEED := 1.25
-## how many spawns a bag covers — bigger is more random, smaller is more even
 const BAG_SIZE := 10
-## screen is split into this many columns so motes don't clump on one side
 const COLUMNS := 5
-## the art has transparent margin around it, so its useful radius is smaller
-## than half its width
 const ART_SOLID := 0.62
 
 @export var difficulty: Difficulty = Difficulty.ORDINARY
-## Which reading this is. Adds motes and speed. 0 for the first.
 @export var reading_index: int = 0
-## 1 = Steady Hand only. Bump it when the player earns three stars.
 @export var skills_unlocked: int = 1
-## Show the walkthrough. Turn off for later readings.
 @export var tutorial: bool = true
-## Title shown on the opening card.
 @export var intro_title: String = "prepare your sleeping potion!"
 @export var intro_line: String = "catch the moons.\nlet the suns fall."
-## What an extra attempt is called, so the wording matches the wheel scene.
 @export var reward_noun: String = "stargaze"
 @export var reward_noun_plural: String = "stargazes"
 
 @export_group("Feel")
-## How quickly an empty bottle answers the mouse. Lower drags more.
 @export_range(1.0, 14.0, 0.25) var base_follow: float = 6.0
-## Scales all of it at once. 0.5 is twice as sluggish, 2.0 twice as sharp.
 @export_range(0.2, 2.0, 0.05) var responsiveness: float = 1.0
-## How the weight builds across the run. 1.0 is a straight line. Below 1 it
-## gets heavy early; above 1 it stays light and then lands on you at the end.
 @export_range(0.4, 3.0, 0.1) var weight_curve: float = 1.7
-## Seconds of play before the give-up button appears.
 @export_range(0.0, 60.0, 1.0) var skip_delay: float = 14.0
 @export_group("")
 
 @export_group("Scoring")
-## Fractions of a flawless run. Par assumes a perfect unbroken streak, which
-## nobody actually manages, so these sit well below 1.0.
 @export_range(0.2, 0.95, 0.01) var two_star_at: float = 0.45
 @export_range(0.3, 1.00, 0.01) var three_star_at: float = 0.68
-## Misses forgiven before the streak starts taking damage.
 @export_range(0, 5, 1) var free_misses: int = 1
-## Prints score against par at the end. Turn on while tuning the thresholds.
 @export var debug_score: bool = false
 @export_group("")
 
 @export_group("Art")
-## Drag the same font the dialogue uses in here.
 @export var ui_font: Font
 @export var bottle_texture: Texture2D
-## How tall the bottle is on screen, in pixels. The art is scaled to fit, so
-## swapping in a bigger drawing doesn't change how big it plays. 0 uses the
-## file's own size.
 @export_range(0.0, 600.0, 5.0) var bottle_height: float = 360.0
 @export var mote_texture: Texture2D
 @export var sun_texture: Texture2D
-## Moons and suns are drawn at 128px. This shrinks them on screen.
 @export_range(0.2, 1.5, 0.05) var mote_scale: float = 0.55
 @export var skill_hand_icon: Texture2D
 @export var skill_moon_icon: Texture2D
 @export var skill_mouth_icon: Texture2D
 @export_group("")
 
-## Checked in order if nothing is dragged into ui_font.
 const FONT_PATHS: Array[String] = [
 	"res://fonts/ui_font.ttf",
 	"res://fonts/game_font.ttf",
@@ -122,9 +95,6 @@ const STEADY_TIME := 3.0
 const SLOW_TIME := 4.0
 const WIDE_TIME := 5.0
 
-# ── scoring ───────────────────────────────────────────────────────────
-# Three flat steps and nothing in between. The number on screen only ever
-# reads x2 or x4, so it's obvious what you've got and obvious what you lost.
 const POINTS_BASE := 100
 const STREAK_FOR_X2 := 4
 const STREAK_FOR_X4 := 8
@@ -137,10 +107,7 @@ var _step: Step = Step.MOVE
 
 var _theme: Theme
 var _bottle: Sprite2D
-## The bottle's size ON SCREEN, not in the file. Everything that has to line up
-## with it — the neck, the liquid — measures from this.
 var _bottle_size: Vector2 = BOTTLE_SIZE
-## Texture pixels to screen pixels.
 var _bottle_scale: float = 1.0
 var _liquid: Sprite2D
 var _liquid_full: Vector2 = Vector2.ZERO
@@ -171,7 +138,6 @@ var _score: int = 0
 var _streak: int = 0
 var _par: float = 1.0
 var _heaviness: float = 0.0
-## penalty weight from caught suns, added on top of the ramp
 var _sun_weight: float = 0.0
 var _play_started: float = 0.0
 var _follow: float = 6.0
@@ -198,9 +164,6 @@ func _ready() -> void:
 	_show_intro()
 	Sfx.music("music_potion")
 
-
-## One theme on the root Control of each layer. Every button and label under it
-## picks the font up, so there's a single place to change it.
 func _build_theme() -> void:
 	_theme = Theme.new()
 
@@ -219,7 +182,6 @@ func _build_theme() -> void:
 	_theme.default_font_size = 24
 
 
-## difficulty can change from the settings panel, so this is its own function
 func _recalculate() -> void:
 	_needed = int(SETTINGS[difficulty]["motes"]) + reading_index
 	_par = _clean_run_score()
@@ -233,8 +195,6 @@ func _process(delta: float) -> void:
 
 	_elapsed += delta
 
-	# the bottle follows the cursor even on the title card, so the weight of it
-	# is the first thing anyone feels
 	_move_bottle(delta)
 
 	if _mode == Mode.INTRO or _mode == Mode.SETTINGS:
@@ -247,8 +207,6 @@ func _process(delta: float) -> void:
 	if _steady_left == 0.0 and _bottle.modulate != Color.WHITE:
 		_bottle.modulate = Color.WHITE
 
-	# offered during the walkthrough too — someone stuck on step two is exactly
-	# the person who wants a way out
 	_maybe_offer_skip()
 
 	if _mode == Mode.TUTORIAL:
@@ -259,8 +217,6 @@ func _process(delta: float) -> void:
 	_move_motes(delta)
 
 
-## The way out only appears once they've had a real go at it. Offering it from
-## the first second reads as "this is going to be unpleasant".
 func _maybe_offer_skip() -> void:
 	if _skip_button == null or _skip_button.visible:
 		return
@@ -271,9 +227,6 @@ func _maybe_offer_skip() -> void:
 	_skip_button.modulate.a = 0.0
 	var t := create_tween()
 	t.tween_property(_skip_button, "modulate:a", 0.55, 0.6)
-
-
-# ─────────────────────────── rewards ───────────────────────────
 
 func reward_for(stars: int) -> int:
 	return STAR_REWARDS[clampi(stars, 0, STAR_REWARDS.size() - 1)]
@@ -287,8 +240,6 @@ func _reward_phrase(count: int) -> String:
 	return "%d extra %s" % [count, reward_noun_plural]
 
 
-# ─────────────────────────── opening card ───────────────────────────
-
 func _show_intro() -> void:
 	_mode = Mode.INTRO
 	_intro_panel.visible = true
@@ -300,8 +251,6 @@ func _show_intro() -> void:
 func _on_start_pressed() -> void:
 	_intro_panel.visible = false
 	_hud_row.visible = true
-	# counted from here, not from _begin_play, so a slow tutorial doesn't push
-	# the way out even further away
 	_play_started = _elapsed
 
 	if tutorial:
@@ -343,10 +292,6 @@ func _on_skip_pressed() -> void:
 	_mode = Mode.ENDING
 	finished.emit(0, 1, 0)
 
-
-## Giving up mid-run. They keep whatever they scored, but it's worth one star —
-## no extra stargazes. Nobody should be stuck at a minigame they've stopped
-## enjoying, and nobody should be able to farm the reward by quitting either.
 func _on_give_up_pressed() -> void:
 	if _mode != Mode.PLAY and _mode != Mode.TUTORIAL:
 		return
@@ -360,9 +305,6 @@ func _refresh_settings() -> void:
 		var b: Button = _difficulty_buttons[i]
 		b.add_theme_stylebox_override("normal", _pill(GOLD if i == difficulty else CREAM))
 	_tutorial_button.text = "walkthrough: on" if tutorial else "walkthrough: off"
-
-
-# ─────────────────────────── tutorial ───────────────────────────
 
 func _tutorial(delta: float) -> void:
 	match _step:
@@ -424,9 +366,6 @@ func _begin_play() -> void:
 	_refresh_hud()
 	_hide_tip()
 
-
-# ─────────────────────────── the bottle ───────────────────────────
-
 func _move_bottle(delta: float) -> void:
 	# steady hand suspends the heaviness rather than reducing it, so it feels
 	# like a moment of clarity instead of an upgrade
@@ -440,7 +379,6 @@ func _move_bottle(delta: float) -> void:
 	var target_x: float = clampf(get_global_mouse_position().x, 70.0, SCREEN.x - 70.0)
 	_bottle.position.x = lerpf(_bottle.position.x, target_x, minf(1.0, _follow * delta))
 
-	# the liquid has to keep up every frame, not only when something is caught
 	_sync_liquid()
 
 
@@ -453,12 +391,6 @@ func _catch_radius() -> float:
 	return r * 2.0 if _wide_left > 0.0 else r
 
 
-# ─────────────────────────── the liquid ───────────────────────────
-
-# A rectangle can't fill a bottle, which is why a ColorRect never looked right.
-# This works out the hollow interior from the bottle texture itself and fills
-# that exact shape, revealed from the bottom with region_rect.
-
 func _interior_image(tex: Texture2D) -> Image:
 	var src: Image = tex.get_image()
 	src.convert(Image.FORMAT_RGBA8)
@@ -466,8 +398,6 @@ func _interior_image(tex: Texture2D) -> Image:
 	var h: int = src.get_height()
 	var data: PackedByteArray = src.get_data()
 
-	# flood inward from every edge; transparent pixels the flood can't reach
-	# are enclosed by the outline, so they're inside the glass
 	var outside := PackedByteArray()
 	outside.resize(w * h)
 
@@ -544,8 +474,6 @@ func _sync_liquid() -> void:
 	var fill_h: float = _liquid_full.y * _fill_ratio
 	_liquid.region_rect = Rect2(0.0, _liquid_full.y - fill_h, _liquid_full.x, fill_h)
 
-	# fill_h is in texture pixels, so the offset down from the bottle's top has
-	# to be scaled the same way the sprite is
 	var top_left: Vector2 = _bottle.position - _bottle_size * 0.5
 	_liquid.position = top_left + Vector2(0.0, (_liquid_full.y - fill_h) * _bottle_scale)
 
@@ -556,22 +484,12 @@ func _update_fill() -> void:
 	_sync_liquid()
 	_drain.color.a = MAX_DESAT * _fill_ratio
 
-
-## The weight is a function of how full the bottle is, not of how many catches
-## have happened. That way the ramp always spans the whole run — make the run
-## twice as long and it still ends at exactly the same maximum drag, instead of
-## bottoming out a third of the way in.
 func _update_heaviness() -> void:
 	var floor_speed: float = SETTINGS[difficulty]["floor"]
 	var span: float = maxf(0.0, base_follow - floor_speed)
 	_heaviness = span * pow(_fill_ratio, weight_curve) + _sun_weight
 
 
-# ─────────────────────────── motes ───────────────────────────
-
-# Both of these draw from shuffled bags rather than rolling dice each time.
-# Pure random clumps — five suns in a row, or every mote on the left — and at
-# these speeds a clump reads as unfair rather than unlucky.
 
 func _next_is_sun() -> bool:
 	if _sun_bag.is_empty():
@@ -708,9 +626,6 @@ func _on_caught() -> void:
 	if _caught >= _needed:
 		_finish()
 
-
-# catching a sun costs a filled slot, the streak and points — but the heaviness
-# stays, so a greedy grab makes the rest of the run worse
 func _on_sun() -> void:
 	# no points fine — dropping from x4 back to x1 is the punishment, and it's
 	# one the player can actually see happen
@@ -718,8 +633,6 @@ func _on_sun() -> void:
 	_caught = maxi(0, _caught - 1)
 	_streak = 0
 
-	# the extra weight from a sun sits on top of the ramp and never comes off,
-	# so a greedy grab makes everything after it worse
 	var heavy: float = SETTINGS[difficulty]["heavy"]
 	_sun_weight += heavy * 0.5
 
@@ -729,11 +642,6 @@ func _on_sun() -> void:
 	_update_fill()
 	_punish_flash()
 
-
-## A dropped mote used to wipe the streak, which meant one slip in an eighteen
-## mote run put three stars out of reach. Now the first few are free and after
-## that it halves instead of resetting — sloppiness still costs, but a single
-## mistake isn't the whole run.
 func _on_missed() -> void:
 	_misses += 1
 
@@ -755,9 +663,6 @@ func _punish_flash() -> void:
 		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
-# ─────────────────────────── scoring ───────────────────────────
-
-## x1 for the first few, then x2, then x4. That's the whole system.
 func _multiplier() -> int:
 	if _streak >= STREAK_FOR_X4:
 		return 4
@@ -770,8 +675,6 @@ func _points_for_catch() -> int:
 	return POINTS_BASE * _multiplier()
 
 
-## What a flawless run scores — every catch, no breaks. The star thresholds are
-## fractions of this, so changing the mote count rescales them on its own.
 func _clean_run_score() -> float:
 	var total: int = 0
 	for i in _needed:
@@ -806,8 +709,6 @@ func _refresh_hud() -> void:
 		_streak_label.modulate.a = 0.0
 
 
-# ─────────────────────────── skills ───────────────────────────
-
 func _unhandled_input(event: InputEvent) -> void:
 	if _mode != Mode.PLAY:
 		return
@@ -835,9 +736,6 @@ func use_skill(index: int) -> void:
 			_bottle.modulate = GOLD
 		1: _slow_left = SLOW_TIME
 		2: _wide_left = WIDE_TIME
-
-
-# ─────────────────────────── ending ───────────────────────────
 
 func _finish() -> void:
 	_mode = Mode.ENDING
@@ -890,8 +788,6 @@ func _show_stars(count: int) -> void:
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(col)
 
-	# The score pops in, then what it bought. No star row — the rating is still
-	# worked out and still drives the reward, it just isn't drawn.
 	var total := _card_label(str(_score), 56, CREAM)
 	total.pivot_offset = Vector2(SCREEN.x * 0.5, 34.0)
 	total.scale = Vector2(0.8, 0.8)
@@ -911,8 +807,6 @@ func _show_stars(count: int) -> void:
 	fade.tween_interval(0.9)
 	fade.tween_property(reward, "modulate:a", 1.0, 0.4)
 
-
-# ─────────────────────────── construction ───────────────────────────
 
 func _build() -> void:
 	# bottle first, because the liquid's shape is derived from its texture
@@ -964,9 +858,6 @@ func _build() -> void:
 	_build_panels()
 	_sync_liquid()
 
-
-## A CanvasLayer isn't a Control, so it can't hold a theme. This gives each
-## layer a full-screen Control to hang the font off instead.
 func _themed_root(layer_index: int) -> Control:
 	var layer := CanvasLayer.new()
 	layer.layer = layer_index
@@ -1034,10 +925,6 @@ func _card() -> PanelContainer:
 	p.custom_minimum_size = Vector2(CARD_WIDTH, 0.0)
 	return p
 
-
-## A card positioned from a fixed left edge drifts off-centre the moment its
-## text is wider than the width you guessed. A CenterContainer measures the
-## card and centres it, whatever ends up inside.
 func _centred_holder(parent: Control) -> CenterContainer:
 	var holder := CenterContainer.new()
 	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1087,7 +974,6 @@ func _divider() -> Panel:
 func _build_panels() -> void:
 	var root := _themed_root(5)
 
-	# ── title card ──
 	_intro_panel = _card()
 	_centred_holder(root).add_child(_intro_panel)
 
@@ -1170,7 +1056,6 @@ func _build_hud() -> void:
 
 		_skill_buttons.append(b)
 
-	# right-aligned, so a five-digit score doesn't run off the edge
 	_score_label = _card_label("0", 38, CREAM)
 	_score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_score_label.position = Vector2(SCREEN.x - 290.0, 38.0)
@@ -1184,7 +1069,6 @@ func _build_hud() -> void:
 	_streak_label.modulate.a = 0.0
 	root.add_child(_streak_label)
 
-	# tucked in the corner, half faded, deliberately not inviting
 	_skip_button = _make_button("give up", 170.0, _on_give_up_pressed)
 	_skip_button.add_theme_font_size_override("font_size", 19)
 	_skip_button.custom_minimum_size = Vector2(170, 48)
@@ -1195,7 +1079,6 @@ func _build_hud() -> void:
 	_skip_button.mouse_exited.connect(_fade_skip.bind(0.55))
 	root.add_child(_skip_button)
 
-	# the tip pill is centred the same way the cards are
 	var tip_holder := CenterContainer.new()
 	tip_holder.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	tip_holder.offset_top = 130.0
@@ -1216,7 +1099,6 @@ func _build_hud() -> void:
 	_tip_box.add_child(_tip)
 
 
-## It sits faded until you actually reach for it.
 func _fade_skip(to: float) -> void:
 	if _skip_button == null or not _skip_button.visible:
 		return
@@ -1235,7 +1117,6 @@ func _hide_tip() -> void:
 	t.tween_property(_tip_box, "modulate:a", 0.0, 0.35)
 
 
-# stand-ins until the real art lands
 func _circle_texture(radius: int, colour: Color) -> ImageTexture:
 	var d: int = radius * 2
 	var img := Image.create(d, d, false, Image.FORMAT_RGBA8)
@@ -1248,7 +1129,6 @@ func _circle_texture(radius: int, colour: Color) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
-## closed on all sides, so the interior flood fill has somewhere to stop
 func _bottle_placeholder() -> ImageTexture:
 	var w: int = int(BOTTLE_SIZE.x)
 	var h: int = int(BOTTLE_SIZE.y)
