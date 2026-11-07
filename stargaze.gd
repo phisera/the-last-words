@@ -1,8 +1,5 @@
 extends CanvasLayer
 
-# The night sky that comes up when she stargazes, and the button that puts it
-# away again.
-
 const NAVY := Color("1a2278")
 const CREAM := Color("faf0dc")
 const GOLD := Color("ffd778")
@@ -11,8 +8,6 @@ const GOLD := Color("ffd778")
 @export var dim_texture: Texture2D
 @export var answer: Array[int] = [0, 2]
 
-## Matches the buttons on the wheel behind it. Turn it off if you'd rather
-## dress the button up in the editor.
 @export var style_return_button: bool = true
 
 @onready var stars = $stars.get_children()
@@ -42,10 +37,6 @@ func _on_return_button_pressed() -> void:
 	visible = false
 
 
-# ─────────────────────────── the look ───────────────────────────
-
-## The same cream pill as "back to the dream" and "make potion", so the three
-## of them read as the same kind of thing.
 func _dress(button: Button) -> void:
 	button.focus_mode = Control.FOCUS_NONE
 	button.custom_minimum_size = Vector2(230, 58)
