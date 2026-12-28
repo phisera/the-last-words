@@ -1,0 +1,11 @@
+[gd_resource type="StyleBoxTexture" load_steps=2 format=3 uid="uid://dmakivu6rexoi"]
+
+[ext_resource type="Texture2D" uid="uid://6fkupwb6aldr" path="res://assets/ui/dialogue_boxes/box_cyan.png" id="1_0ic7b"]
+
+[resource]
+texture = ExtResource("1_0ic7b")
+texture_margin_left = 1.0
+texture_margin_top = 1.0
+texture_margin_right = 1.0
+texture_margin_bottom = 1.0
+region_rect = Rect2(50, 50, 100, 100)

@@ -1,9 +1,9 @@
 [gd_scene load_steps=6 format=3 uid="uid://dafc7hvdgs13"]
 
-[ext_resource type="Script" uid="uid://c7xlld3h27vmp" path="res://arcana_guide.gd" id="1_guide"]
+[ext_resource type="Script" uid="uid://c7xlld3h27vmp" path="res://scripts/ui/arcana_guide.gd" id="1_guide"]
 [ext_resource type="PackedScene" path="res://scenes/arcana_entry.tscn" id="2_entry"]
-[ext_resource type="FontFile" uid="uid://b2qbmpcexhqfi" path="res://assets/fonts/Sniglet-Regular.ttf" id="3_regular"]
-[ext_resource type="FontFile" uid="uid://dvg4upeinkmna" path="res://assets/fonts/Sniglet-ExtraBold.ttf" id="4_bold"]
+[ext_resource type="FontFile" uid="uid://b2qbmpcexhqfi" path="res://assets/ui/fonts/Sniglet-Regular.ttf" id="3_regular"]
+[ext_resource type="FontFile" uid="uid://dvg4upeinkmna" path="res://assets/ui/fonts/Sniglet-ExtraBold.ttf" id="4_bold"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_page"]
 content_margin_left = 26.0

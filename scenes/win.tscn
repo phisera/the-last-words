@@ -1,9 +1,9 @@
 [gd_scene load_steps=6 format=3 uid="uid://cjwev1iyutb03"]
 
-[ext_resource type="Script" uid="uid://ci14ca8knxodm" path="res://win.gd" id="1_win"]
+[ext_resource type="Script" uid="uid://ci14ca8knxodm" path="res://scripts/screens/win.gd" id="1_win"]
 [ext_resource type="Texture2D" uid="uid://d3wq6fhq442t5" path="res://assets/backgrounds/bg_wheel.png" id="2_yxbqr"]
-[ext_resource type="FontFile" uid="uid://b2qbmpcexhqfi" path="res://assets/fonts/Sniglet-Regular.ttf" id="3_regular"]
-[ext_resource type="FontFile" uid="uid://dvg4upeinkmna" path="res://assets/fonts/Sniglet-ExtraBold.ttf" id="4_bold"]
+[ext_resource type="FontFile" uid="uid://b2qbmpcexhqfi" path="res://assets/ui/fonts/Sniglet-Regular.ttf" id="3_regular"]
+[ext_resource type="FontFile" uid="uid://dvg4upeinkmna" path="res://assets/ui/fonts/Sniglet-ExtraBold.ttf" id="4_bold"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 content_margin_left = 44.0

@@ -1,14 +1,5 @@
 [gd_scene load_steps=2 format=3]
 
-; One arcana: its name, and the two faces side by side.
-;
-; Edit this like any other scene — move things, resize the cards, change the
-; fonts. arcana_guide.gd only fills in the text and the textures; it never
-; creates or positions anything in here.
-;
-; The node NAMES are what the script looks for, so keep these:
-;   card_name, upright/card, upright/tag, upright/trait, upright/meaning,
-;   and the same four under reversed.
 
 [sub_resource type="LabelSettings" id="LabelSettings_meaning"]
 font_size = 13

@@ -1,11 +1,11 @@
 [gd_scene load_steps=7 format=3 uid="uid://b4noeq2p58lcr"]
 
-[ext_resource type="Script" uid="uid://c6q2bjn2plm5n" path="res://title.gd" id="1_kpexm"]
+[ext_resource type="Script" uid="uid://c6q2bjn2plm5n" path="res://scripts/screens/title.gd" id="1_kpexm"]
 [ext_resource type="Texture2D" uid="uid://b22235v8kbecb" path="res://assets/backgrounds/bg_title.png" id="2_wosw1"]
-[ext_resource type="Texture2D" uid="uid://dpnmwdny72fsn" path="res://assets/envelopes/start_normal.png" id="3_pyl7j"]
-[ext_resource type="Texture2D" uid="uid://dpqf5xdlwx720" path="res://assets/envelopes/start_hover.png" id="4_b3w7a"]
-[ext_resource type="Texture2D" uid="uid://c8uiqc6hkjx4" path="res://assets/envelopes/continue_normal.png" id="5_4rr2b"]
-[ext_resource type="Texture2D" uid="uid://b2te88v22xbsu" path="res://assets/envelopes/continue_hover.png" id="6_yql1r"]
+[ext_resource type="Texture2D" uid="uid://dpnmwdny72fsn" path="res://assets/ui/envelopes/start_normal.png" id="3_pyl7j"]
+[ext_resource type="Texture2D" uid="uid://dpqf5xdlwx720" path="res://assets/ui/envelopes/start_hover.png" id="4_b3w7a"]
+[ext_resource type="Texture2D" uid="uid://c8uiqc6hkjx4" path="res://assets/ui/envelopes/continue_normal.png" id="5_4rr2b"]
+[ext_resource type="Texture2D" uid="uid://b2te88v22xbsu" path="res://assets/ui/envelopes/continue_hover.png" id="6_yql1r"]
 
 [node name="Title" type="Control"]
 layout_mode = 3

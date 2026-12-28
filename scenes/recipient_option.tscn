@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://4edaedks32ax"]
 
-[ext_resource type="FontFile" uid="uid://b2qbmpcexhqfi" path="res://assets/fonts/Sniglet-Regular.ttf" id="1_regular"]
-[ext_resource type="FontFile" uid="uid://dvg4upeinkmna" path="res://assets/fonts/Sniglet-ExtraBold.ttf" id="2_bold"]
+[ext_resource type="FontFile" uid="uid://b2qbmpcexhqfi" path="res://assets/ui/fonts/Sniglet-Regular.ttf" id="1_regular"]
+[ext_resource type="FontFile" uid="uid://dvg4upeinkmna" path="res://assets/ui/fonts/Sniglet-ExtraBold.ttf" id="2_bold"]
 
 [node name="RecipientOption" type="Button"]
 custom_minimum_size = Vector2(560, 96)

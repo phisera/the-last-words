@@ -1,8 +1,8 @@
 [gd_scene load_steps=5 format=3 uid="uid://b4u376hd1fis0"]
 
-[ext_resource type="Script" uid="uid://60lg61uvtkd5" path="res://cutscene.gd" id="1_cutscene"]
-[ext_resource type="VideoStream" uid="uid://c26ne7pq1m47f" path="res://cutscene/opening.ogv" id="2_0sipp"]
-[ext_resource type="FontFile" uid="uid://b2qbmpcexhqfi" path="res://assets/fonts/Sniglet-Regular.ttf" id="3_regular"]
+[ext_resource type="Script" uid="uid://60lg61uvtkd5" path="res://scripts/screens/cutscene.gd" id="1_cutscene"]
+[ext_resource type="VideoStream" uid="uid://c26ne7pq1m47f" path="res://assets/video/opening.ogv" id="2_0sipp"]
+[ext_resource type="FontFile" uid="uid://b2qbmpcexhqfi" path="res://assets/ui/fonts/Sniglet-Regular.ttf" id="3_regular"]
 
 [sub_resource type="Resource" id="Resource_a320b"]
 metadata/__load_path__ = "res://cutscene_aug16/opening.ogv"

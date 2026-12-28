@@ -1,11 +1,11 @@
 [gd_scene load_steps=12 format=3 uid="uid://q8u18f5sn3hp"]
 
-[ext_resource type="Script" uid="uid://dweksnmnhxmc4" path="res://balloon.gd" id="1_m0o5a"]
+[ext_resource type="Script" uid="uid://dweksnmnhxmc4" path="res://scripts/ui/balloon.gd" id="1_m0o5a"]
 [ext_resource type="PackedScene" uid="uid://ckvgyvclnwggo" path="res://addons/dialogue_manager/dialogue_label.tscn" id="2_m1kxl"]
-[ext_resource type="FontFile" uid="uid://b2qbmpcexhqfi" path="res://assets/fonts/Sniglet-Regular.ttf" id="2_wxbh2"]
+[ext_resource type="FontFile" uid="uid://b2qbmpcexhqfi" path="res://assets/ui/fonts/Sniglet-Regular.ttf" id="2_wxbh2"]
 [ext_resource type="Script" uid="uid://bb52rsfwhkxbn" path="res://addons/dialogue_manager/dialogue_responses_menu.gd" id="3_5lcpq"]
-[ext_resource type="StyleBox" uid="uid://dmakivu6rexoi" path="res://themes/style_mc.tres" id="3_wxbh2"]
-[ext_resource type="FontFile" uid="uid://dvg4upeinkmna" path="res://assets/fonts/Sniglet-ExtraBold.ttf" id="5_i80d5"]
+[ext_resource type="StyleBox" uid="uid://dmakivu6rexoi" path="res://assets/ui/themes/style_mc.tres" id="3_wxbh2"]
+[ext_resource type="FontFile" uid="uid://dvg4upeinkmna" path="res://assets/ui/fonts/Sniglet-ExtraBold.ttf" id="5_i80d5"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_spyqn"]
 bg_color = Color(0, 0, 0, 1)

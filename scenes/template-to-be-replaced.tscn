@@ -1,7 +1,7 @@
 [gd_scene load_steps=33 format=3 uid="uid://yloj1sx3vmpo"]
 
 [ext_resource type="Texture2D" uid="uid://bjqdlerxfrhtd" path="res://assets/backgrounds/bg_wheel_desk.png" id="2_qkpxi"]
-[ext_resource type="Script" uid="uid://ck0da0q24gkmj" path="res://ring_mechanic_code.gd" id="2_tel4y"]
+[ext_resource type="Script" uid="uid://ck0da0q24gkmj" path="res://scripts/wheel/ring_mechanic_code.gd" id="2_tel4y"]
 [ext_resource type="PackedScene" uid="uid://bwb6448mgseei" path="res://scenes/ring.tscn" id="3_qkpxi"]
 [ext_resource type="Texture2D" uid="uid://cy2ni18wmey07" path="res://assets/rings/ring_1.png" id="4_5q0nq"]
 [ext_resource type="Texture2D" uid="uid://cxi465k81hary" path="res://assets/symbols/sym_good.png" id="5_dgi5k"]
@@ -27,11 +27,11 @@
 [ext_resource type="Texture2D" uid="uid://b4qeynsdk2b7h" path="res://assets/symbols/sym_17.png" id="25_0loja"]
 [ext_resource type="Texture2D" uid="uid://cd20r2qpt8ckg" path="res://assets/symbols/sym_18.png" id="26_ids8r"]
 [ext_resource type="Texture2D" uid="uid://1slowd3hq2gh" path="res://assets/props/pointer.png" id="27_dnhof"]
-[ext_resource type="Script" uid="uid://b185tg3qiiyg3" path="res://stargaze.gd" id="28_1v6qk"]
+[ext_resource type="Script" uid="uid://b185tg3qiiyg3" path="res://scripts/wheel/stargaze.gd" id="28_1v6qk"]
 [ext_resource type="Texture2D" uid="uid://dte3ysi4bs2w2" path="res://assets/props/star_lit.png" id="29_augu2"]
 [ext_resource type="Texture2D" uid="uid://beilyh3vqtyp8" path="res://assets/props/star_dim.png" id="30_tm6hj"]
 [ext_resource type="Texture2D" uid="uid://clqvmi4v837ow" path="res://assets/props/book_closed.png" id="31_5q0nq"]
-[ext_resource type="Script" uid="uid://ds1xqiutnmn5s" path="res://book_button.gd" id="32_dgi5k"]
+[ext_resource type="Script" uid="uid://ds1xqiutnmn5s" path="res://scripts/ui/book_button.gd" id="32_dgi5k"]
 
 [node name="story1" type="Node2D"]
 script = ExtResource("2_tel4y")
