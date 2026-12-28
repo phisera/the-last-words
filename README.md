@@ -104,7 +104,7 @@ This overwrites the web build in `export/web/`.
 
 ## Status
 
-This is the finished game jam version. Further development has been cancelled.
+This is the finished game jam version (game is INCOMPLETE). Further development has been cancelled.
 
 ## Credits
 
